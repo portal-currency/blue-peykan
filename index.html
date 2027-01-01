@@ -2004,6 +2004,149 @@
   body.fake-landscape #libraryOverlay { place-items: center; }
   body.fake-landscape .menu-panel { width: min(440px, 54vh); }
   body.fake-landscape .missions-panel { width: min(560px, 72vh); }
+
+  /* ================================================================
+     v10 — NFS-STYLE GAMEPLAY HUD (original adaptation)
+     Top-right angled DIST slab + white tab, bottom-right TIME slab,
+     bottom-left digital speed + glowing cyan segmented nitro bar,
+     minimal centre. Slabs sit clear of the touch clusters and the
+     host shell bars; desktop (no touch controls) gets true corners.
+     ================================================================ */
+  .hud-slab { position: absolute; z-index: 6; display: flex; align-items: stretch;
+    font-family: var(--cond); color: #fff; pointer-events: none;
+    filter: drop-shadow(0 10px 22px rgba(0,0,0,.45)); }
+  .slab-body { background: linear-gradient(180deg, rgba(18,22,28,.88), rgba(8,11,15,.92));
+    border: 1px solid rgba(255,255,255,.22); border-right: 0;
+    clip-path: polygon(18px 0, 100% 0, 100% 100%, 0 100%);
+    padding: 7px 16px 8px 30px; text-align: right; min-width: 168px; }
+  .slab-tab { background: linear-gradient(180deg, #ffffff, #dfe6ec); color: #101418;
+    font-weight: 700; font-size: 15px; letter-spacing: .22em;
+    writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center;
+    padding: 8px 5px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 0 100%); }
+  .slab-value { font-size: 34px; font-style: italic; font-weight: 700; line-height: 1;
+    font-variant-numeric: tabular-nums; letter-spacing: .02em; white-space: nowrap;
+    text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+  .slab-tr { top: calc(10px + var(--safe-t)); right: max(10px, env(safe-area-inset-right, 0px)); }
+  .slab-br { right: max(10px, env(safe-area-inset-right, 0px));
+    bottom: calc(14px + var(--safe-b)); }
+  .slab-br .slab-body { min-width: 150px; padding-top: 9px; padding-bottom: 10px; }
+  .slab-sub { display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+    margin-top: 3px; font-size: 15px; font-weight: 600; letter-spacing: .08em;
+    color: rgba(255,255,255,.82); white-space: nowrap; }
+  .slab-sub b { color: #fff; font-variant-numeric: tabular-nums; }
+  .hud-coins { display: inline-flex; align-items: center; gap: 4px; }
+  .slab-sub .hearts svg { width: 13px; height: 13px; }
+  /* chaos countdown lives inside the DIST slab */
+  body .slab-body #chaosPill, body.fake-landscape .slab-body #chaosPill {
+    position: relative; top: auto; left: auto; transform: none;
+    display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+    margin-top: 5px; padding: 3px 2px 6px; background: none; border: 0; border-radius: 0;
+    font-size: 16px; max-width: 240px; }
+  .slab-body #chaosPill .cp-lbl { color: #d8b4fe; font-size: 12px; letter-spacing: .3em; }
+  .slab-body #chaosPill .chaos-event { font-size: 13px; color: #fde68a; max-width: 172px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .slab-body #chaosPill .chaos-bar { left: 2px; right: 2px; bottom: 0; height: 3px; }
+  body .slab-body #distBig, body.fake-landscape .slab-body #distBig { position: static; top: auto; left: auto; transform: none; transform: none; min-width: 0; padding: 0;
+    background: none; border: 0; border-radius: 0; font-size: 34px; max-width: none; }
+  /* bottom-left digital speed + cyan nitro segments */
+  #hudSpeed { position: absolute; z-index: 6; pointer-events: none;
+    left: max(14px, env(safe-area-inset-left, 0px));
+    bottom: calc(12px + var(--safe-b)); font-family: var(--cond); color: #fff;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,.5)); }
+  .nitro-label2 { font-size: 11px; font-weight: 700; letter-spacing: .34em;
+    color: #a5f3fc; text-shadow: 0 0 10px rgba(34,211,238,.8); margin-bottom: 3px; }
+  .nitro-segs { width: 168px; height: 17px; padding: 2px;
+    background: rgba(4,18,28,.62); border: 1px solid rgba(103,232,249,.4);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); overflow: hidden; }
+  #nitroFill { height: 100%; width: 100%; border-radius: 0;
+    background: repeating-linear-gradient(90deg, #cffafe 0 7px, rgba(8,47,73,.9) 7px 10px),
+      linear-gradient(90deg, #0891b2, #22d3ee, #a5f3fc);
+    background-blend-mode: screen;
+    transform-origin: 0 50%; transform: scaleX(.6);
+    filter: drop-shadow(0 0 7px rgba(34,211,238,.95)); }
+  .speed-row { display: flex; align-items: baseline; gap: 7px; margin-top: 1px; }
+  #speedNum { padding-left: 5px; font-size: 66px; font-style: italic; font-weight: 700; line-height: .95;
+    font-variant-numeric: tabular-nums; letter-spacing: .01em; min-width: 104px;
+    text-shadow: 0 0 22px rgba(125,211,252,.55), 0 3px 0 rgba(0,0,0,.45), 0 10px 26px rgba(0,0,0,.6); }
+  .speed-unit2 { font-size: 15px; font-weight: 700; letter-spacing: .22em; color: #bae6fd;
+    text-shadow: 0 0 10px rgba(56,189,248,.7); }
+  /* HUD only while driving; never over menus / chaos clock / cinema */
+  body:not(.playing) .hud-slab, body:not(.playing) #hudSpeed,
+  body.chaos-open .hud-slab, body.chaos-open #hudSpeed,
+  body.cine .hud-slab, body.cine #hudSpeed { display: none; }
+  #altChip { top: calc(16px + var(--safe-t)); }
+  /* touch: slabs/speed ride above the thumb clusters + shell bar */
+  @media (pointer: coarse) {
+    .slab-br { bottom: calc(var(--shell-b) + 80px); }
+    #hudSpeed { bottom: calc(var(--shell-b) + 78px); }
+    body.fs-mode .slab-br { bottom: calc(88px + var(--safe-b)); }
+    body.fs-mode #hudSpeed { bottom: calc(86px + var(--safe-b)); }
+  }
+  /* short landscape phones: compact slabs, still clear of controls */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .slab-body { min-width: 146px; padding: 5px 12px 6px 26px; }
+    .slab-value, .slab-body #distBig { font-size: 27px; }
+    .slab-tab { font-size: 13px; padding: 6px 4px; }
+    .slab-sub { font-size: 13px; gap: 9px; margin-top: 2px; }
+    .slab-body #chaosPill { font-size: 14px; margin-top: 3px; padding-bottom: 5px; }
+    .slab-br .slab-body { min-width: 132px; }
+    #speedNum { font-size: 52px; min-width: 94px; }
+    .nitro-segs { width: 138px; height: 14px; }
+    .speed-unit2 { font-size: 13px; }
+    .slab-tr { top: calc(8px + var(--safe-t)); }
+  }
+  /* rotated stage: stage-left = phone top, stage-right = shell bar */
+  body.fake-landscape .slab-tr { top: 8px; right: 94px; }
+  body.fake-landscape .slab-br { right: 94px; bottom: 86px; }
+  body.fake-landscape #hudSpeed { left: 60px; bottom: 84px; }
+  body.fake-landscape .slab-body { min-width: 146px; padding: 5px 12px 6px 26px; }
+  body.fake-landscape .slab-value, body.fake-landscape .slab-body #distBig { font-size: 27px; }
+  body.fake-landscape #speedNum { font-size: 52px; min-width: 94px; }
+  body.fake-landscape .nitro-segs { width: 138px; height: 14px; }
+
+  /* ================================================================
+     v10 FULL SCREEN — the game runs on GitHub Pages now, so Muse
+     shell clearances (62-98px insets / 70px lifts) are removed.
+     Layout uses the real screen corners everywhere; only the
+     device safe-area is respected.
+     ================================================================ */
+  :root {
+    --bottom-padding: 0px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --shell-b: var(--safe-b);
+  }
+  body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  @media (pointer: coarse) {
+    .controls { bottom: calc(10px + var(--safe-b)); }
+    .reel-rows { bottom: calc(38px + var(--safe-b)); }
+    .reel-version { bottom: calc(12px + var(--safe-b)); }
+    .overlay { padding-bottom: calc(14px + var(--safe-b)); }
+    #chaosBanner { bottom: calc(104px + var(--safe-b)); }
+    .slab-br { bottom: calc(88px + var(--safe-b)); }
+    #hudSpeed { bottom: calc(86px + var(--safe-b)); }
+  }
+  @media (orientation: landscape) and (max-height: 560px) and (pointer: coarse) {
+    #startOverlay .reel-rows { bottom: calc(32px + var(--safe-b)); }
+    #startOverlay .reel-version { bottom: calc(9px + var(--safe-b)); }
+    .reel-rows { bottom: calc(32px + var(--safe-b)); }
+    .reel-version { bottom: calc(9px + var(--safe-b)); }
+  }
+  /* rotated stage: corners are the real corners again */
+  body.fake-landscape .reel-head, body.fake-landscape #startOverlay .reel-head { left: 14px; top: 10px; }
+  body.fake-landscape .reel-badge, body.fake-landscape #startOverlay .reel-badge { right: 12px; top: 10px; }
+  body.fake-landscape .reel-rows, body.fake-landscape #startOverlay .reel-rows { left: 14px; bottom: 30px; }
+  body.fake-landscape .reel-version, body.fake-landscape #startOverlay .reel-version { left: 14px; bottom: 8px; }
+  body.fake-landscape .icon-btns { left: 12px; top: 10px; }
+  body.fake-landscape .controls { bottom: 10px; }
+  body.fake-landscape .controls .cluster:first-child { left: 12px; }
+  body.fake-landscape .controls .cluster:last-child { right: 12px; }
+  body.fake-landscape .overlay { padding: 10px 12px; }
+  body.fake-landscape #chaosOverlay { padding: 10px 12px; }
+  body.fake-landscape #chaosBanner { left: 16px; bottom: 96px; }
+  body.fake-landscape .slab-tr { right: 10px; top: 8px; }
+  body.fake-landscape .slab-br { right: 10px; bottom: 86px; }
+  body.fake-landscape #hudSpeed { left: 14px; bottom: 84px; }
+  body.fake-landscape #garageOverlay { padding-right: 12px; }
 </style>
 </head>
 <body>
@@ -2014,16 +2157,29 @@
 <div id="perfOverlay" aria-hidden="true"></div>
 
 <div class="hud" aria-hidden="false">
-  <div class="topbar">
-    <div class="plate stats">
-      <div class="row"><span class="lbl">Score</span><span id="score">0</span></div>
-      <div class="row"><span class="lbl">Distance</span><span id="dist">0 m</span></div>
-      <div class="row">
-        <span class="lbl"><svg class="coin-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fbbf24" stroke="#b45309" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#b45309" stroke-width="2"/></svg> Coins</span>
-        <span id="coins">0</span>
+  <div class="hud-slab slab-tr" id="hudDist">
+    <div class="slab-body">
+      <div class="slab-value" id="distBig">0 m</div>
+      <div class="slab-sub">
+        <span class="hud-coins"><svg class="coin-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fbbf24" stroke="#b45309" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#b45309" stroke-width="2"/></svg><b id="coins">0</b></span>
+        <span class="hud-score">SCORE <b id="score">0</b></span>
+        <span class="hearts" id="hearts"></span>
       </div>
-      <div class="row"><span class="lbl">Lives</span><span class="hearts" id="hearts"></span></div>
+      <div id="chaosPill"><span class="cp-lbl">CHAOS</span><span id="chaosTimer">0:30</span><span class="chaos-event" id="chaosEvent"></span><span class="chaos-bar"><i id="chaosBarFill"></i></span></div>
     </div>
+    <div class="slab-tab">DIST</div>
+    <span id="dist" hidden>0 m</span>
+  </div>
+
+  <div class="hud-slab slab-br" id="hudTime">
+    <div class="slab-body"><div class="slab-value" id="runTime">0:00.00</div></div>
+    <div class="slab-tab">TIME</div>
+  </div>
+
+  <div id="hudSpeed">
+    <div class="nitro-label2">NITRO</div>
+    <div class="nitro-segs"><div id="nitroFill"></div></div>
+    <div class="speed-row"><span id="speedNum">0</span><span class="speed-unit2">KM/H</span></div>
   </div>
 
   <div class="icon-btns">
@@ -2037,18 +2193,8 @@
     <button class="icon-btn wide" id="orientBtn" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 
-  <div id="distBig" aria-hidden="true">0 m</div>
-  <div id="chaosPill"><span class="cp-lbl">CHAOS</span><span id="chaosTimer">0:30</span><span class="chaos-event" id="chaosEvent"></span><span class="chaos-bar"><i id="chaosBarFill"></i></span></div>
   <div id="popup"></div>
   <div id="altChip" aria-hidden="true">ALTITUDE 0 m</div>
-
-  <div class="nitro-wrap">
-    <div class="nitro-label">
-      <svg viewBox="0 0 24 24"><path d="M12 2c1 4-3 5.5-3 9a3.2 3.2 0 0 0 6.4 0c0-1.2-.5-2.2-1.1-3.2C16.5 9.4 18 11.6 18 14.2A6 6 0 0 1 6 14.2C6 8.8 11 6.4 12 2z"/></svg>
-      Nitro
-    </div>
-    <div class="nitro-bar"><div id="nitroFill"></div></div>
-  </div>
 
   <div class="controls">
     <div class="cluster">
@@ -2091,13 +2237,13 @@
       <span id="bestChip" hidden>BEST <b id="bestScoreVal">0</b></span>
     </div>
     <nav class="reel-rows" aria-label="Main menu">
-      <button class="reel-row selected" id="rowChaos" aria-pressed="true"><span class="rr-main">Chaos Drive</span><span class="rr-sub"><b id="chaosCountChip">2392</b> events · your wish</span></button>
+      <button class="reel-row selected" id="rowChaos" aria-pressed="true"><span class="rr-main">Chaos Drive</span><span class="rr-sub"><b id="chaosCountChip">2392</b> events</span></button>
       <button class="reel-row" id="rowCruise" aria-pressed="false"><span class="rr-main">Cruise</span><span class="rr-sub">free drive · no clock</span></button>
       <button class="reel-row" id="garageBtn"><span class="rr-main">Garage</span><span class="rr-sub">Blue Peykan<em class="gold-tag">YOUR CAR</em></span></button>
       <button class="reel-row" id="moreBtn"><span class="rr-main">More</span><span class="rr-sub">library · missions · settings</span></button>
       <button class="reel-drive" id="startBtn" disabled>Loading…</button>
     </nav>
-    <p class="reel-version">BLUE PEYKAN v9 · LANDSCAPE ONLY · ENGLISH · FINGLISH INPUT</p>
+    <p class="reel-version">BLUE PEYKAN v11 · LANDSCAPE ONLY · ENGLISH · FINGLISH INPUT</p>
   </div>
 </div>
 
@@ -2227,7 +2373,7 @@
       <div class="chaos-status-big" id="chaosStatusBig"></div>
       <div class="chaos-status-sub" id="chaosStatusSub"></div>
     </div>
-    <div class="chaos-hint" id="chaosHint">Type in English, Persian or Finglish &mdash; spelling mistakes are fine. Combine wishes: &ldquo;snow, ice road, and make my car fly&rdquo;</div>
+    <div class="chaos-hint" id="chaosHint">Tap the box and type in English, Persian or Finglish &mdash; spelling mistakes are fine. Combine wishes: &ldquo;snow, ice road, and make my car fly&rdquo;</div>
   </div>
 </div>
 </div>
@@ -6981,9 +7127,9 @@ function initGame() {
     maxPixels: SOFTWARE_GL ? 1200000 : (isMobile ? 4200000 : 6500000),
     shadowSize: 2048, shadowSizeMobile: 1024, shadowInterval: 1, shadowIntervalMobile: 2, shadowSpan: 46,
     reflScale: 0.5, reflScaleMobile: 0.42, reflMaxW: 704, reflMaxH: 396,
-    reflMaxWMobile: 512, reflMaxHMobile: 288, reflInterval: 2, reflIntervalMobile: 3,
-    reflStrength: 0.62, reflDetail: 2,
-    bloomStrength: 0.42, bloomRadius: 0.6, bloomThreshold: 0.85, bloomDiv: 2, bloomDivMobile: 3,
+    reflMaxWMobile: 448, reflMaxHMobile: 252, reflInterval: 2, reflIntervalMobile: 3,
+    reflStrength: 0.54, reflDetail: 2,
+    bloomStrength: 0.42, bloomRadius: 0.6, bloomThreshold: 0.85, bloomDiv: 2, bloomDivMobile: 4,
     blurTaps: 5, blurTapsMobile: 3, blurScale: 1.0, particles: 160, env: 2, aniso: 16,
     texRoad: SOFTWARE_GL ? 512 : 1024,
     texDirt: SOFTWARE_GL ? 256 : 512,
@@ -6996,8 +7142,12 @@ function initGame() {
   function computeEff() {
     var p = QUALITY, L = PERF_LEVEL;
     Q.eff = {
+      /* v10 lag fix: adaptive sheds reflection/bloom/shadow cost
+         first (levels 1-2 keep full resolution); only the deepest
+         level trims pixel ratio, and effectivePixelRatio floors it
+         at 1.25 so it can never go pixelated. */
       dprCap: (SOFTWARE_GL ? 0.6 : (isMobile ? p.dprCapMobile : p.dprCap)) *
-        [1, 0.94, 0.86, 0.76][L],
+        [1, 1, 0.92, 0.84][L],
       maxPixels: p.maxPixels,
       shadowSize: SOFTWARE_GL ? 512 : (isMobile || L >= 2 ? p.shadowSizeMobile : p.shadowSize),
       shadowInterval: (isMobile ? p.shadowIntervalMobile : p.shadowInterval) + L,
@@ -7005,15 +7155,15 @@ function initGame() {
       reflScale: isMobile ? p.reflScaleMobile : p.reflScale,
       reflMaxW: isMobile ? p.reflMaxWMobile : p.reflMaxW,
       reflMaxH: isMobile ? p.reflMaxHMobile : p.reflMaxH,
-      reflInterval: (isMobile ? p.reflIntervalMobile : p.reflInterval) + L,
-      reflStrength: (SOFTWARE_GL || L >= 2) ? 0 : p.reflStrength,
-      reflDetail: p.reflDetail,
-      bloomOn: !SOFTWARE_GL && L < 2,
+      reflInterval: (isMobile ? p.reflIntervalMobile : p.reflInterval) + L * 2,
+      reflStrength: (SOFTWARE_GL || L >= 3) ? 0 : p.reflStrength,
+      reflDetail: isMobile ? 0 : 1, /* puddle reflection hides instanced fields: invisible there, costly to draw */
+      bloomOn: !SOFTWARE_GL && L < 3,
       bloomStrength: p.bloomStrength, bloomRadius: p.bloomRadius, bloomThreshold: p.bloomThreshold,
-      bloomDiv: isMobile ? p.bloomDivMobile : p.bloomDiv,
+      bloomDiv: (isMobile ? p.bloomDivMobile : p.bloomDiv) + L,
       blurTaps: isMobile ? p.blurTapsMobile : p.blurTaps,
       blurScale: p.blurScale * [1, 0.7, 0.4, 0][L],
-      particles: [160, 120, 80, 48][L], env: SOFTWARE_GL ? 0 : Math.max(0, p.env - L),
+      particles: [160, 128, 96, 64][L], env: SOFTWARE_GL ? 0 : [2, 2, 1, 0][L],
       aniso: Math.min(p.aniso, GL_CAPS.maxAniso || 1)
     };
     Q.particleCap = Q.eff.particles;
@@ -8872,7 +9022,9 @@ function initGame() {
         '  puv.y += cos(vUv.x * 36.0 + uTime * 2.6) * uWave * 0.006;',
         '  if (uPixel > 0.5) { vec2 grid = vec2(320.0, 180.0) / uPixel; puv = (floor(puv * grid) + 0.5) / grid; }',
         '  /* tap count follows the profile (7/5/3); skipped taps cost nothing */',
-        '  vec3 col = texture2D(tDiffuse, puv).rgb * 0.28;',
+        '  vec3 col;',
+        '  if (amt > 0.0015) {',
+        '  col = texture2D(tDiffuse, puv).rgb * 0.28;',
         '  float wsum = 0.28;',
         '  if (uTaps > 2.5) {',
         '    col += texture2D(tDiffuse, puv - stepv).rgb * 0.18;',
@@ -8890,6 +9042,7 @@ function initGame() {
         '    wsum += 0.18;',
         '  }',
         '  col /= wsum;',
+        '  } else { col = texture2D(tDiffuse, puv).rgb; }',
         '  /* unsharp mask: restores edge bite the bloom/blur softened */',
         '  if (uPixel < 0.5) {',
         '    vec3 nb = texture2D(tDiffuse, puv + vec2(uTexel.x, 0.0)).rgb',
@@ -8902,6 +9055,7 @@ function initGame() {
         '  float vig = length((vUv - 0.5) * vec2(uAspect, 1.0) * 1.12);',
         '  col *= 1.0 - 0.34 * smoothstep(0.52, 1.08, vig);',
         '  /* chaos colour grade: saturation, hue, sepia, invert, tint */',
+        '  if (abs(uSat - 1.0) + abs(uHue) + uSepia + uInvert + abs(uContrast - 1.0) + uTintAmt > 0.001) {',
         '  float luma = dot(col, vec3(0.299, 0.587, 0.114));',
         '  col = mix(vec3(luma), col, uSat);',
         '  float ca = cos(uHue), sa = sin(uHue);',
@@ -8913,6 +9067,7 @@ function initGame() {
         '  col = mix(col, 1.0 - col, uInvert);',
         '  col = (col - 0.5) * uContrast + 0.5;',
         '  col = mix(col, col * uTint, uTintAmt);',
+        '  }',
         '  gl_FragColor = vec4(col, 1.0);',
         '}'
       ].join('\n')
@@ -9066,12 +9221,12 @@ function initGame() {
        good windows (avg <19.5ms, near 60Hz vsync) step back up.
        Even the lowest level keeps a >=1.5x pixel ratio, so the
        image stays sharp instead of parking at a pixelated scale. */
-    if (ADAPT.lastAvgMs > 27 && ADAPT.lastP95Ms > 34) {
+    if (ADAPT.lastAvgMs > 25 && ADAPT.lastP95Ms > 32) {
       ADAPT.badWindows++; ADAPT.goodWindows = 0;
     } else if (ADAPT.lastAvgMs < 19.5 && ADAPT.lastP95Ms < 26) {
       ADAPT.goodWindows++; ADAPT.badWindows = 0;
     } else { ADAPT.badWindows = 0; ADAPT.goodWindows = 0; }
-    if (ADAPT.badWindows >= 3 && PERF_LEVEL < 3 && now - ADAPT.lastChange > 2500) {
+    if (ADAPT.badWindows >= 2 && PERF_LEVEL < 3 && now - ADAPT.lastChange > 2500) {
       PERF_LEVEL++;
       ADAPT.lastChange = now;
       applyQuality(true); adaptReset(now, 2500);
@@ -9138,7 +9293,7 @@ function initGame() {
   var game = {
     state: 'ready', speed: 0, x: 0, steer: 0, distance: 0, score: 0,
     coins: 0, nearMiss: 0, health: 3, nitro: 60, nitroOn: false,
-    invuln: 0, shake: 0, topSpeed: 0, time: 0, idleRoll: 26
+    invuln: 0, shake: 0, topSpeed: 0, time: 0, runTime: 0, idleRoll: 26
   };
   var input = { left: false, right: false, gas: false, brake: false, nitro: false, analog: 0 };
   var bestScore = 0; /* session best (no storage on a static page) */
@@ -9166,7 +9321,7 @@ function initGame() {
   function resetGame() {
     game.speed = 0; game.x = 0; game.steer = 0; game.distance = 0; game.score = 0;
     game.coins = 0; game.nearMiss = 0; game.health = 3; game.nitro = 60;
-    game.invuln = 0; game.shake = 0; game.topSpeed = 0;
+    game.invuln = 0; game.shake = 0; game.topSpeed = 0; game.runTime = 0;
     traffic.forEach(function (t, i) { t.z = -60 - i * 40; t.lane = i % 5; t.x = LANES[t.lane]; t.speed = rand(52, 82); t.counted = false; });
     coins.forEach(function (c) { c.active = false; c.mesh.visible = false; });
     coinTimer = 5;
@@ -9199,6 +9354,7 @@ function initGame() {
     syncGarageBackdrop();
     document.getElementById('settingsOverlay').classList.add('hidden');
     chaosReset(true);
+    if (typeof todReset === 'function') todReset();
     syncGarageBackdrop();
     document.body.classList.add('playing');
     el.overOverlay.classList.add('hidden');
@@ -9575,6 +9731,8 @@ function initGame() {
   }
   var altChipEl = document.getElementById('altChip');
   var distBigEl = document.getElementById('distBig');
+  var speedNumEl = document.getElementById('speedNum');
+  var runTimeEl = document.getElementById('runTime');
   function updateHUD() {
     if (CHAOS) chaosHudTick();
     var alt = CHAOS ? CHAOS.py : 0;
@@ -9586,9 +9744,11 @@ function initGame() {
     if (document.body.classList.contains('ctl-idle') !== idleCtl) {
       document.body.classList.toggle('ctl-idle', idleCtl);
     }
-    hudSet(distBigEl, 'distBig', (game.distance >= 1000
-      ? (game.distance / 1000).toFixed(2) + ' km' : fa(game.distance) + ' m') +
-      '  ·  ' + Math.round(game.speed) + ' km/h');
+    hudSet(distBigEl, 'distBig', game.distance >= 1000
+      ? (game.distance / 1000).toFixed(2) + ' km' : fa(game.distance) + ' m');
+    hudSet(speedNumEl, 'speedNum', String(Math.round(game.speed)));
+    var rt = game.runTime, rtM = Math.floor(rt / 60), rtS = rt - rtM * 60;
+    hudSet(runTimeEl, 'runTime', rtM + ':' + (rtS < 10 ? '0' : '') + rtS.toFixed(2));
     hudSet(el.score, 'score', fa(game.score));
     hudSet(el.dist, 'dist', game.distance >= 1000
       ? (game.distance / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' km'
@@ -9597,7 +9757,7 @@ function initGame() {
     var nitroW = Math.round(clamp(game.nitro, 0, 100));
     if (hudCache.nitro !== nitroW) {
       hudCache.nitro = nitroW;
-      el.nitroFill.style.width = nitroW + '%';
+      el.nitroFill.style.transform = 'scaleX(' + (nitroW / 100) + ')';
     }
   }
 
@@ -9647,10 +9807,27 @@ function initGame() {
 
   /* ---------- per-frame update ---------- */
   var camX = 0, fovCur = 64, readyOffset = 0, hudTick = 0, nitroEmitAcc = 0;
+  /* hoisted out of update(): no per-frame closure for the 9 prop fields */
+  function moveField(field, placer, squash, dzW) {
+    var drawn = field.mesh.count, items = field.items;
+    for (var idx = 0; idx < items.length; idx++) {
+      var it = items[idx];
+      it.z += dzW;
+      if (it.z > 18) { it.z -= (field.range || PROP_RANGE); if (placer) placer(it); }
+      if (idx >= drawn) continue;
+      dummy.position.set(it.x, it.y, it.z);
+      dummy.rotation.set(0, it.rot || 0, 0);
+      dummy.scale.set(it.s, it.s * (squash || 1), it.s);
+      dummy.updateMatrix();
+      field.mesh.setMatrixAt(idx, dummy.matrix);
+    }
+    if (dzW > 0.0001) field.mesh.instanceMatrix.needsUpdate = true;
+  }
   function update(dt) {
     if (CHAOS && CHAOS.phase !== 'drive') return; /* world frozen by the Chaos Clock */
     game.time += dt;
     var playing = game.state === 'playing';
+    if (playing) game.runTime += dt;
     if (BENCH_MODE && playing) {
       input.gas = true;
       input.analog = Math.sin(game.time * 0.45) * 0.75;
@@ -9771,24 +9948,10 @@ function initGame() {
       if (s.position.z > 16) { s.position.z = rand(-190, -140); s.position.x = rand(-9, 9); }
     });
 
-    function moveField(field, placer, squash) {
-      var drawn = field.mesh.count;
-      field.items.forEach(function (it, idx) {
-        it.z += dzW;
-        if (it.z > 18) { it.z -= (field.range || PROP_RANGE); if (placer) placer(it); }
-        if (idx >= drawn) return; /* beyond the profile's detail count: no matrix work */
-        dummy.position.set(it.x, it.y, it.z);
-        dummy.rotation.set(0, it.rot || 0, 0);
-        dummy.scale.set(it.s, it.s * (squash || 1), it.s);
-        dummy.updateMatrix();
-        field.mesh.setMatrixAt(idx, dummy.matrix);
-      });
-      if (dzW > 0.0001) field.mesh.instanceMatrix.needsUpdate = true;
-    }
-    moveField(rockField, placeRock, 0.78);
-    moveField(bushField, placeBush, 0.62);
-    moveField(postField, null, 1);
-    moveField(reflectorField, null, 1);
+    moveField(rockField, placeRock, 0.78, dzW);
+    moveField(bushField, placeBush, 0.62, dzW);
+    moveField(postField, null, 1, dzW);
+    moveField(reflectorField, null, 1, dzW);
     lamps.forEach(function (lamp) { lamp.position.z += dzW; if (lamp.position.z > 18) lamp.position.z -= LAMP_COUNT * LAMP_GAP; });
     palms.forEach(function (p) {
       p.position.z += dzW;
@@ -9798,11 +9961,11 @@ function initGame() {
       }
     });
     signs.forEach(function (s) { s.position.z += dzW; if (s.position.z > 18) s.position.z -= 340; });
-    moveField(grassField, placeGrass, 1);
-    moveField(treeField, placeTree, 1);
-    moveField(coneField, placeCone, 1);
-    moveField(catField, null, 1);
-    moveField(powerField, null, 1);
+    moveField(grassField, placeGrass, 1, dzW);
+    moveField(treeField, placeTree, 1, dzW);
+    moveField(coneField, placeCone, 1, dzW);
+    moveField(catField, null, 1, dzW);
+    moveField(powerField, null, 1, dzW);
     billboards.forEach(function (b) { b.position.z += dzW; if (b.position.z > 20) b.position.z -= 375; });
     clouds.forEach(function (cloud) {
       cloud.position.x += cloud.userData.drift * dt;
@@ -9947,7 +10110,7 @@ function initGame() {
       blurPass.uniforms.uTime.value = game.time;
     }
     /* engine + wind audio (parameter updates throttled to every 3rd frame) */
-    if (audio.ctx && !audio.muted && hudTick % 3 === 0) {
+    if (audio.ctx && !audio.muted && hudTick % 6 === 0) {
       var rpm = (52 + game.speed * 1.25 + (game.nitroOn ? 26 : 0)) * (MOD.enginePitch || 1) * (CHAOS.py > 0.5 ? 1.18 : 1);
       audio.engineOsc.frequency.setTargetAtTime(rpm, audio.ctx.currentTime, 0.06);
       audio.engineOsc2.frequency.setTargetAtTime(rpm * 0.5 + 2, audio.ctx.currentTime, 0.06);
@@ -10214,8 +10377,121 @@ function initGame() {
   var envCur = envStateFrom(ENV_BASE), envTgt = envStateFrom(ENV_BASE);
   var FILT_BASE = { sat: 1, hue: 0, invert: 0, sepia: 0, pixel: 0, contrast: 1, tintAmt: 0, wave: 0, hueCycle: 0 };
   var filtCur = {}, filtTgt = {};
+  var FILT_KEYS = Object.keys(FILT_BASE);
   Object.keys(FILT_BASE).forEach(function (k) { filtCur[k] = FILT_BASE[k]; filtTgt[k] = FILT_BASE[k]; });
   filtCur.tint = new THREE.Color(0xffffff); filtTgt.tint = new THREE.Color(0xffffff);
+
+  /* ---------- day -> sunset -> night cycle (v10) ----------
+     A real time-of-day cycle while driving: afternoon, golden hour,
+     sunset, dusk, night (stars, moon, streetlights + headlights up),
+     dawn, morning, repeat. Full cycle 180s of driving, starting in
+     the afternoon so sunset lands ~40s in and night ~80s in. Chaos
+     events that set the environment override the cycle temporarily
+     (envOverride): the cycle clock pauses and resumes afterwards, so
+     e.g. Santa/Christmas stays night for its whole event. The menu
+     always rests at the signature sunset. All keyframe colours are
+     prebuilt once; applying a frame allocates nothing. */
+  var envOverride = false;
+  var TOD = { phase: 0.08, cycle: 180, nightF: 0, _restored: false };
+  var SUN_DIR_BASE = SUN_DIR.clone();
+  function todReset() { TOD.phase = 0.08; }
+  /* [phase, fog, horizon, mid, zenith, sunGlow, star, sunColor, sunMul,
+      sunScale, sunOpacity, hemiSky, hemiGround, hemiMul, rimColor, rimMul,
+      exposure, bloom, refl, lamp, beam, fogNear, fogFar, roadTint,
+      shoulder, terrain, mountain, far, palm, cloud, sunDir] */
+  var TOD_KEYS = [
+    [0.00, 0x9fc3dd, [0.62,0.78,0.95],[0.35,0.58,0.92],[0.12,0.32,0.72], [0.55,0.62,0.72], 0.0,
+      0xfff2dd, 1.15, 56, 0.72, 0xbcd8ff, 0x8a7a5c, 1.60, 0xcfe0ff, 0.80,
+      1.00, 0.70, 0.85, 0.7, 0.008, 120, 760, 0xffffff, 0xcbb491, 0xe2cda6, 0xc9bda6, 0xa8b6c8, 0xf2e6cc, 0xffffff, [-0.55,0.62,-1]],
+    [0.16, 0xd99a68, [0.98,0.72,0.42],[0.85,0.52,0.48],[0.28,0.34,0.66], [1.00,0.68,0.34], 0.08,
+      0xffcf9a, 1.05, 96, 0.95, 0xa8a0e0, 0x7a5638, 1.25, 0xbdd0ff, 0.90,
+      1.02, 0.90, 0.95, 1.4, 0.016, 105, 720, 0xffffff, 0xc4a37e, 0xdec09c, 0xcdb096, 0xab9abc, 0xeeddc2, 0xfff0dd, [-0.50,0.34,-1]],
+    [0.30, 0xbf7148, [0.98,0.52,0.30],[0.72,0.36,0.42],[0.13,0.16,0.38], [1.00,0.55,0.25], 0.5,
+      0xffb37a, 1.00, 132, 1.00, 0x9a86e0, 0x6a4630, 1.00, 0x9db4ff, 1.00,
+      1.00, 1.00, 1.00, 2.6, 0.026, 92, 680, 0xffffff, 0xb99c7c, 0xdcc4a2, 0xcdb69e, 0xab9abc, 0xe8dbc6, 0xffffff, [-0.46,0.155,-1]],
+    [0.42, 0x6a4a5e, [0.72,0.38,0.42],[0.42,0.26,0.50],[0.08,0.10,0.30], [0.95,0.42,0.30], 1.1,
+      0xff9a6a, 0.45, 120, 0.75, 0x6a6ab0, 0x4a3644, 0.85, 0x93a8f2, 1.00,
+      1.00, 1.10, 1.05, 3.8, 0.055, 85, 620, 0xe8d8dc, 0xa88a7c, 0xc4a88e, 0xa8949e, 0x8a7a9e, 0xd8c4b8, 0xe8c8cc, [-0.44,0.045,-1]],
+    [0.54, 0x141c33, [0.14,0.20,0.42],[0.07,0.11,0.30],[0.015,0.03,0.13], [0.25,0.35,0.70], 2.6,
+      0xaac4ff, 0.22, 60, 0.00, 0x3a4a7a, 0x1c2233, 0.55, 0x8fb0ff, 1.15,
+      1.02, 1.25, 1.15, 5.2, 0.110, 70, 540, 0xc9d4e6, 0x8a94a8, 0xa8b2c2, 0x8e9ab2, 0x6a7694, 0xb8c2d4, 0x9aa8c4, [-0.30,-0.18,-1]],
+    [0.74, 0x10182c, [0.11,0.16,0.38],[0.05,0.09,0.26],[0.01,0.025,0.11], [0.20,0.30,0.62], 3.0,
+      0xaac4ff, 0.18, 60, 0.00, 0x33436e, 0x181e2c, 0.50, 0x8fb0ff, 1.20,
+      1.02, 1.30, 1.18, 5.4, 0.120, 68, 520, 0xbfcadd, 0x828da2, 0x9ea9bc, 0x8492aa, 0x626e8a, 0xadb8cc, 0x8e9cba, [-0.22,-0.24,-1]],
+    [0.86, 0xc98a72, [0.98,0.66,0.50],[0.80,0.52,0.62],[0.30,0.40,0.72], [1.00,0.62,0.40], 0.35,
+      0xffc49a, 0.80, 110, 0.95, 0xa8b4e8, 0x6a4c3c, 1.10, 0xb4c4ff, 0.90,
+      1.01, 0.95, 0.95, 2.2, 0.030, 95, 680, 0xffffff, 0xbea07e, 0xdcc09c, 0xc6ac96, 0xa49abc, 0xe6d2bc, 0xffe6d8, [-0.42,0.12,-1]],
+    [0.94, 0xaacadd, [0.70,0.84,0.96],[0.42,0.64,0.94],[0.16,0.38,0.76], [0.58,0.64,0.74], 0.0,
+      0xfff4e0, 1.10, 60, 0.75, 0xc2dcff, 0x86765a, 1.50, 0xcfe0ff, 0.82,
+      1.00, 0.75, 0.88, 0.9, 0.010, 115, 750, 0xffffff, 0xc8b08e, 0xe0caa4, 0xc8bba2, 0xa2b2c4, 0xf0e4ca, 0xffffff, [-0.52,0.48,-1]]
+  ].map(function (r) {
+    function C(v) { return Array.isArray(v) ? new THREE.Color(v[0], v[1], v[2]) : new THREE.Color(v); }
+    return { t: r[0], fog: C(r[1]), horizon: C(r[2]), mid: C(r[3]), zenith: C(r[4]),
+      sunGlow: C(r[5]), star: r[6], sunColor: C(r[7]), sunMul: r[8], sunScale: r[9],
+      sunOpacity: r[10], hemiSky: C(r[11]), hemiGround: C(r[12]), hemiMul: r[13],
+      rimColor: C(r[14]), rimMul: r[15], exposureMul: r[16], bloomMul: r[17],
+      reflMul: r[18], lampInt: r[19], beamOpacity: r[20], fogNear: r[21], fogFar: r[22],
+      roadTint: C(r[23]), shoulderTint: C(r[24]), terrainTint: C(r[25]),
+      mountainTint: C(r[26]), farTint: C(r[27]), palmTint: C(r[28]), cloudTint: C(r[29]),
+      sunDir: r[30] };
+  });
+  var TOD_COLOR_FIELDS = ['fog','horizon','mid','zenith','sunGlow','sunColor','hemiSky',
+    'hemiGround','rimColor','roadTint','shoulderTint','terrainTint','mountainTint',
+    'farTint','palmTint','cloudTint'];
+  function todApply(phase) {
+    var n = TOD_KEYS.length, i = 0;
+    while (i < n - 1 && phase >= TOD_KEYS[i + 1].t) i++;
+    var A = TOD_KEYS[i], B = TOD_KEYS[(i + 1) % n];
+    var span = (B.t > A.t ? B.t : B.t + 1) - A.t;
+    var f = span > 0 ? clamp((phase - A.t) / span, 0, 1) : 0;
+    f = f * f * (3 - 2 * f);
+    for (var ci = 0; ci < TOD_COLOR_FIELDS.length; ci++) {
+      var k = TOD_COLOR_FIELDS[ci];
+      envTgt[k].copy(A[k]).lerp(B[k], f);
+    }
+    envTgt.star = lerp(A.star, B.star, f);
+    envTgt.sunInt = ENV_BASE.sunInt * lerp(A.sunMul, B.sunMul, f);
+    envTgt.sunScale = lerp(A.sunScale, B.sunScale, f);
+    envTgt.sunOpacity = lerp(A.sunOpacity, B.sunOpacity, f);
+    envTgt.hemiInt = ENV_BASE.hemiInt * lerp(A.hemiMul, B.hemiMul, f);
+    envTgt.rimInt = ENV_BASE.rimInt * lerp(A.rimMul, B.rimMul, f);
+    envTgt.exposureMul = lerp(A.exposureMul, B.exposureMul, f);
+    envTgt.bloomMul = lerp(A.bloomMul, B.bloomMul, f);
+    envTgt.reflMul = lerp(A.reflMul, B.reflMul, f);
+    envTgt.lampInt = lerp(A.lampInt, B.lampInt, f);
+    envTgt.beamOpacity = lerp(A.beamOpacity, B.beamOpacity, f);
+    envTgt.fogNear = lerp(A.fogNear, B.fogNear, f);
+    envTgt.fogFar = lerp(A.fogFar, B.fogFar, f);
+    SUN_DIR.set(lerp(A.sunDir[0], B.sunDir[0], f),
+      lerp(A.sunDir[1], B.sunDir[1], f), lerp(A.sunDir[2], B.sunDir[2], f)).normalize();
+    sunSprite.position.copy(SUN_DIR).multiplyScalar(560);
+    TOD.nightF = clamp((envTgt.star - 0.9) / 1.4, 0, 1);
+  }
+  function todUpdate(dt) {
+    if (envOverride) {
+      if (!TOD._restored) { /* chaos env assumes the sunset sun */
+        TOD._restored = true;
+        SUN_DIR.copy(SUN_DIR_BASE);
+        sunSprite.position.copy(SUN_DIR).multiplyScalar(560);
+      }
+      return; /* cycle clock pauses; resumes when the event ends */
+    }
+    TOD._restored = false;
+    if (game.state === 'playing') {
+      TOD.phase = (TOD.phase + dt / TOD.cycle) % 1;
+      todApply(TOD.phase);
+      if (typeof moonSprite !== 'undefined' && moonSprite &&
+          !(typeof CHAOS_FX !== 'undefined' && CHAOS_FX && CHAOS_FX.moon)) {
+        moonSprite.visible = TOD.nightF > 0.3;
+      }
+    } else if (game.state === 'ready' || game.state === 'over') {
+      todApply(0.30); /* menu / game-over rest at sunset */
+      if (typeof moonSprite !== 'undefined' && moonSprite &&
+          !(typeof CHAOS_FX !== 'undefined' && CHAOS_FX && CHAOS_FX.moon)) {
+        moonSprite.visible = false;
+      }
+    }
+  }
   var cloudBaseColors = clouds.map(function (c) { return c.material.color.clone(); });
   var paintBase = player.paint.color.clone();
   var trafficPaintBase = traffic.map(function (t) { return t.refs.paint.color.clone(); });
@@ -13268,6 +13544,11 @@ function initGame() {
     /* end previous events: restore every baseline, then merge the new set */
     CHAOS.active = picked;
     CHAOS.lastIds = picked.map(function (p) { return p.def.id; });
+    envOverride = picked.some(function (p) {
+      var o = p.def.opts;
+      return !!(o.env || (o.fx && (o.fx.indexOf('dayCycle') >= 0 ||
+        o.fx.indexOf('realityCycle') >= 0 || o.fx.indexOf('disco') >= 0)));
+    });
     MOD = freshMods();
     envTgt = envStateFrom(ENV_BASE);
     Object.keys(FILT_BASE).forEach(function (k) { filtTgt[k] = FILT_BASE[k]; });
@@ -13385,6 +13666,7 @@ function initGame() {
   }
   function chaosClearEvents() {
     CHAOS.active = []; CHAOS.lastIds = [];
+    envOverride = false;
     MOD = freshMods();
     envTgt = envStateFrom(ENV_BASE);
     Object.keys(FILT_BASE).forEach(function (k) { filtTgt[k] = FILT_BASE[k]; });
@@ -13524,6 +13806,7 @@ function initGame() {
       if (CHAOS_FX.neonEdges) neonMat.emissive.setHSL((t * 0.35 + 0.5) % 1, 0.95, 0.6);
     }
     if (CHAOS_FX.lavaGlow) envTgt.roadEmissiveInt = 0.42 + 0.24 * Math.sin(t * 2.6);
+    todUpdate(dt); /* day/night cycle unless a chaos env overrides */
     /* environment lerp + apply */
     var k = 1 - Math.exp(-dt * 1.9), i, key;
     for (i = 0; i < ENV_KEYS_COLOR.length; i++) { key = ENV_KEYS_COLOR[i]; envCur[key].lerp(envTgt[key], k); }
@@ -13558,18 +13841,19 @@ function initGame() {
     lampHeadMat.emissiveIntensity = envCur.lampInt;
     beamMat.uniforms.uOpacity.value = envCur.beamOpacity;
     var headI = 14 + envCur.lampInt * 30;
-    headSpots.forEach(function (sp) { sp.intensity = headI; });
+    for (var hsi = 0; hsi < headSpots.length; hsi++) headSpots[hsi].intensity = headI;
     if (player.headMat) player.headMat.emissiveIntensity = 0.8 + envCur.lampInt * 0.75;
     if (player.tailMat) player.tailMat.emissiveIntensity = (0.7 + envCur.lampInt * 0.55) * (game.brakeLight ? 2.1 : 1);
     CAR_SHARED.headTraffic.emissiveIntensity = 0.35 + envCur.lampInt * 0.6;
     CAR_SHARED.tailTraffic.emissiveIntensity = 0.5 + envCur.lampInt * 0.5;
-    clouds.forEach(function (c, ci) {
-      c.material.color.copy(cloudBaseColors[ci]).multiply(envCur.cloudTint);
-    });
+    for (var cli = 0; cli < clouds.length; cli++) {
+      clouds[cli].material.color.copy(cloudBaseColors[cli]).multiply(envCur.cloudTint);
+    }
     /* screen filter lerp + apply */
-    Object.keys(FILT_BASE).forEach(function (fk) {
+    for (var fi2 = 0; fi2 < FILT_KEYS.length; fi2++) {
+      var fk = FILT_KEYS[fi2];
       filtCur[fk] = lerp(filtCur[fk], filtTgt[fk], k);
-    });
+    }
     filtCur.tint.lerp(filtTgt.tint, k);
     if (filtTgt.hueCycle) filtCur.hue = (filtCur.hue + filtTgt.hueCycle * dt) % 360;
     else if (Math.abs(filtCur.hue - filtTgt.hue) > 180) filtCur.hue += filtCur.hue < filtTgt.hue ? 360 : -360;
@@ -13581,10 +13865,11 @@ function initGame() {
       bu.uWave.value = filtCur.wave; bu.uTintAmt.value = filtCur.tintAmt;
       bu.uTint.value.copy(filtCur.tint);
     } else if (!document.body.classList.contains('chaos-open')) {
-      container.style.filter =
+      var filtStr =
         'saturate(' + filtCur.sat.toFixed(2) + ') hue-rotate(' + filtCur.hue.toFixed(0) + 'deg)' +
         ' invert(' + filtCur.invert.toFixed(2) + ') sepia(' + filtCur.sepia.toFixed(2) + ')' +
         ' contrast(' + filtCur.contrast.toFixed(2) + ')';
+      if (CHAOS._filtStr !== filtStr) { CHAOS._filtStr = filtStr; container.style.filter = filtStr; }
     }
     /* player paint / visibility */
     if (MOD.paintCycle) player.paint.color.setHSL((t * 0.16) % 1, 0.85, 0.52);
@@ -13658,7 +13943,7 @@ function initGame() {
       ufoGroup.rotation.z = Math.sin(t * 0.9) * 0.08;
     }
     if (moonSprite.visible) {
-      var ms = lerp(moonSprite.scale.x, 215, 1 - Math.exp(-dt * 1.4));
+      var ms = lerp(moonSprite.scale.x, CHAOS_FX.moon ? 215 : 92, 1 - Math.exp(-dt * 1.4));
       moonSprite.scale.set(ms, ms, 1);
     }
     if (eclipseDisc.visible) {
@@ -13873,15 +14158,14 @@ function initGame() {
     markRenderDirty();
     chaosSoundOpen();
     if (navigator.vibrate) { try { navigator.vibrate([30, 40, 30]); } catch (e) {} }
-    /* desktop: focus for instant typing. Touch: tap the input to type,
-       so the portrait keyboard never auto-opens over the landscape game. */
-    if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
-      setTimeout(function () {
-        if (CHAOS.phase === 'input') {
-          try { chaosEl.chaosInput.focus({ preventScroll: true }); } catch (e) { chaosEl.chaosInput.focus(); }
-        }
-      }, 60);
-    }
+    /* focus for instant typing on every device; where the browser
+       refuses a keyboard without a gesture, tapping the card (big
+       target above) still works in time. */
+    setTimeout(function () {
+      if (CHAOS.phase === 'input') {
+        try { chaosEl.chaosInput.focus({ preventScroll: true }); } catch (e) { chaosEl.chaosInput.focus(); }
+      }
+    }, 60);
   }
   function chaosSubmitWish() {
     if (CHAOS.phase !== 'input' || CHAOS.submitted) return; /* no duplicate submissions */
@@ -13961,7 +14245,14 @@ function initGame() {
     if (d && chaosEl.chaosInput.dir !== d) chaosEl.chaosInput.dir = d;
   });
   chaosEl.chaosOverlay.addEventListener('pointerdown', function (e) {
-    if (CHAOS.phase === 'announce') chaosCloseClock();
+    if (CHAOS.phase === 'announce') { chaosCloseClock(); return; }
+    /* big tap target: tapping the card (not a button) focuses the
+       wish box so the mobile keyboard opens immediately */
+    if (CHAOS.phase === 'input' && e.target !== chaosEl.chaosInput &&
+        !(e.target.closest && e.target.closest('button'))) {
+      try { chaosEl.chaosInput.focus({ preventScroll: true }); }
+      catch (err) { chaosEl.chaosInput.focus(); }
+    }
   });
   /* real-time scheduler: driving timer + frozen-clock countdown.
      Uses wall-clock deadlines, so lag, frame rate and tab switches
@@ -15071,7 +15362,8 @@ function initGame() {
       var shadowEvery = Q.eff.shadowInterval * (menuState ? 2 : 1);
       if (frameCount % shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
       var reflEvery = Q.eff.reflInterval * (menuState ? 2 : 1);
-      if (reflEvery > 0 && Q.eff.reflStrength > 0 && frameCount % reflEvery === 0) {
+      if (reflEvery > 0 && Q.eff.reflStrength > 0 &&
+          frameCount % reflEvery === (reflEvery > 1 ? 1 : 0)) { /* staggered vs shadow frame */
         renderReflection();
       }
       var renderStart = performance.now();
