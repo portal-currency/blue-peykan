@@ -4,13 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="dark" />
-<meta name="theme-color" content="#191021" />
-<meta name="description" content="Blue Peykan — Sunset Drive. A 5-lane landscape driving game where every 30 seconds the Chaos Clock freezes the world and you type any wish in English, Persian or Finglish: 2392 reality-changing events, festivals, exploding bombs, flight, snow and meteors." />
+<meta name="theme-color" content="#070708" />
+<meta name="description" content="CHAOS RACING. A 5-lane landscape driving game where every 30 seconds the Chaos Clock freezes the world and you type any wish in English, Persian or Finglish: 2392 reality-changing events, tilt steering, swipe nitro and a purple portal." />
 <link rel="icon" href="data:," />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Barlow:wght@500;600;700;800&display=swap" rel="stylesheet" />
-<title>Blue Peykan — Sunset Drive</title>
+<title>CHAOS RACING</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; height: 100dvh; }
@@ -2147,6 +2147,310 @@
   body.fake-landscape .slab-br { right: 10px; bottom: 86px; }
   body.fake-landscape #hudSpeed { left: 14px; bottom: 84px; }
   body.fake-landscape #garageOverlay { padding-right: 12px; }
+
+  /* ================================================================
+     v12 — CHAOS RACING: orange/black theme, portal O, rank badge,
+     button-free driving. Selected = orange + description shown,
+     unselected = black. Final layer: wins over everything above.
+     ================================================================ */
+  :root {
+    --chaos-orange: #ff7a00;
+    --chaos-orange-hi: #ffa03d;
+    --chaos-orange-deep: #c65300;
+    --chaos-black: rgba(8,8,10,.88);
+    --chaos-black-solid: #0a0a0c;
+    --portal-purple: #a855f7;
+  }
+  body, #stage { background: #070708; }
+  .controls { display: none !important; }
+
+  /* --- title with a purple portal inside the O --- */
+  .reel-title { color: #fff; letter-spacing: .015em;
+    text-shadow: 0 3px 0 rgba(0,0,0,.55), 0 14px 34px rgba(0,0,0,.65); }
+  .portal-o { position: relative; display: inline-block; color: transparent;
+    -webkit-text-stroke: .045em #fff; }
+  .portal-o::before { content: ""; position: absolute; inset: .13em .1em .1em;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, #f5d0fe 0 8%, #c026d3 26%, #7e22ce 52%, rgba(59,7,100,.92) 78%, rgba(20,2,38,.95) 100%);
+    box-shadow: 0 0 .22em rgba(192,38,211,.95), inset 0 0 .18em rgba(245,208,254,.8);
+    animation: portalPulse 2.6s ease-in-out infinite; }
+  .portal-o::after { content: ""; position: absolute; inset: .13em .1em .1em;
+    border-radius: 50%;
+    background: conic-gradient(from 20deg, transparent 0 18%, rgba(245,208,254,.95) 26%, transparent 40% 58%, rgba(217,70,239,.9) 68%, transparent 82%);
+    -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 46% 88%, transparent 100%);
+            mask: radial-gradient(circle, transparent 0 34%, #000 46% 88%, transparent 100%);
+    animation: portalSpin 3.4s linear infinite; }
+  @keyframes portalSpin { to { transform: rotate(360deg); } }
+  @keyframes portalPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  @media (prefers-reduced-motion: reduce) {
+    .portal-o::before, .portal-o::after { animation: none; }
+  }
+  .reel-tag { color: var(--chaos-orange-hi) !important; letter-spacing: .3em; }
+  .reel-version { color: rgba(255,190,130,.85) !important; }
+
+  /* --- menu rows: black, selected orange with description --- */
+  .reel-rows { gap: 14px !important; width: min(348px, 42vw); }
+  .reel-row { display: flex; flex-direction: column; align-items: flex-start;
+    justify-content: center; gap: 1px; text-align: left;
+    background: var(--chaos-black) !important; color: #fff !important;
+    border: 1px solid rgba(255,255,255,.22) !important;
+    border-left: 5px solid rgba(255,255,255,.28) !important;
+    border-radius: 10px; padding: 9px 16px; min-height: 54px;
+    box-shadow: 0 12px 26px rgba(0,0,0,.5);
+    transition: background .16s, border-color .16s, transform .16s; }
+  .reel-row .rr-main { font-family: var(--cond); font-style: italic; font-weight: 700;
+    font-size: 24px; letter-spacing: .05em; text-transform: uppercase; line-height: 1.05; }
+  .reel-row .rr-sub { font-size: 12.5px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: rgba(255,255,255,.72); }
+  .reel-row .rr-sub b { color: var(--chaos-orange-hi); }
+  .reel-row .rr-desc { display: block; max-height: 0; opacity: 0; overflow: hidden;
+    font-size: 13px; font-weight: 600; line-height: 1.35; color: rgba(20,10,0,.88);
+    transition: max-height .22s ease, opacity .18s ease, margin .22s ease; }
+  .reel-row.selected, .reel-row:focus-visible {
+    background: linear-gradient(180deg, var(--chaos-orange-hi), var(--chaos-orange) 55%, var(--chaos-orange-deep)) !important;
+    border-color: #ffd9ae !important; border-left-color: #fff !important;
+    color: #160a00 !important; transform: translateX(4px); }
+  .reel-row.selected .rr-sub, .reel-row:focus-visible .rr-sub { color: rgba(22,10,0,.78); }
+  .reel-row.selected .rr-sub b, .reel-row:focus-visible .rr-sub b { color: #3b1470; }
+  .reel-row.selected .rr-desc, .reel-row:focus-visible .rr-desc {
+    max-height: 46px; opacity: 1; margin-top: 4px; }
+  .reel-row:hover { border-color: rgba(255,160,61,.75) !important; }
+  .reel-drive { background: linear-gradient(180deg, var(--chaos-orange-hi), var(--chaos-orange) 55%, var(--chaos-orange-deep)) !important;
+    color: #160a00 !important; border: 1px solid #ffd9ae !important; border-radius: 10px;
+    box-shadow: 0 16px 34px rgba(255,122,0,.35), 0 12px 26px rgba(0,0,0,.5);
+    width: 100%; margin-top: 2px; }
+  .reel-drive:hover:not(:disabled) { filter: brightness(1.08); }
+  .reel-icon { background: var(--chaos-black) !important; color: #fff !important;
+    border: 1px solid rgba(255,255,255,.25) !important; }
+  .reel-icon:hover, .reel-icon:focus-visible { background: var(--chaos-orange) !important; color: #160a00 !important; }
+
+  /* --- rank badge --- */
+  .rank-badge { display: flex; align-items: center; gap: 12px;
+    background: var(--chaos-black) !important; border: 1px solid rgba(255,160,61,.45) !important;
+    border-radius: 12px; padding: 8px 14px 8px 10px;
+    box-shadow: 0 14px 30px rgba(0,0,0,.55); color: #fff; }
+  .rank-emblem { display: grid; place-items: center; width: 52px; height: 52px; flex: none; }
+  .rank-emblem svg { width: 52px; height: 52px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+  .rank-meta { display: flex; flex-direction: column; gap: 2px; min-width: 118px; }
+  .rank-name { font-family: var(--cond); font-style: italic; font-weight: 700;
+    font-size: 21px; letter-spacing: .14em; line-height: 1; }
+  .rank-honor { display: block; height: 7px; border-radius: 2px; overflow: hidden;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 12px, rgba(0,0,0,.55) 12px 14px);
+    border: 1px solid rgba(255,255,255,.25); }
+  .rank-honor i { display: block; height: 100%; width: 4%;
+    background: linear-gradient(90deg, var(--chaos-orange-deep), var(--chaos-orange), #ffd9ae);
+    transition: width .5s ease; }
+  .rank-xp { font-size: 10.5px; font-weight: 800; letter-spacing: .18em; color: rgba(255,255,255,.68); }
+  .wallet-chip { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; }
+  .wallet-chip svg { width: 17px; height: 17px; }
+
+  /* --- panels + generic buttons: black / orange-selected --- */
+  .menu-panel, .garage-panel, .missions-panel, .library-panel {
+    background: rgba(8,8,10,.92) !important;
+    border: 1px solid rgba(255,160,61,.4) !important;
+    box-shadow: 0 24px 60px rgba(0,0,0,.65) !important; color: #fff; }
+  .menu-panel .game-title, .garage-panel h2, .missions-panel h2, .library-panel h2 {
+    color: #fff !important; }
+  .menu-list { gap: 13px !important; }
+  .menu-list .menu-btn, .garage-panel .menu-btn, .missions-panel .menu-btn,
+  .library-foot .menu-btn {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+    gap: 1px; text-align: left;
+    background: var(--chaos-black-solid) !important; color: #fff !important;
+    border: 1px solid rgba(255,255,255,.22) !important;
+    border-left: 5px solid rgba(255,255,255,.3) !important;
+    border-radius: 10px; text-shadow: none !important;
+    transition: background .16s, border-color .16s; }
+  .menu-btn .btn-desc { display: block; max-height: 0; opacity: 0; overflow: hidden;
+    font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    font-size: 13px; font-style: normal; font-weight: 600; letter-spacing: .01em;
+    line-height: 1.35; color: rgba(20,10,0,.88);
+    transition: max-height .22s ease, opacity .18s ease, margin .22s ease; }
+  .menu-list .menu-btn.is-selected, .menu-list .menu-btn:focus-visible,
+  .garage-panel .menu-btn.is-selected, .missions-panel .menu-btn.is-selected,
+  .library-foot .menu-btn.is-selected, .library-foot .menu-btn:focus-visible {
+    background: linear-gradient(180deg, var(--chaos-orange-hi), var(--chaos-orange) 55%, var(--chaos-orange-deep)) !important;
+    border-color: #ffd9ae !important; border-left-color: #fff !important;
+    color: #160a00 !important; }
+  .menu-btn.is-selected .btn-desc, .menu-btn:focus-visible .btn-desc {
+    max-height: 44px; opacity: 1; margin-top: 3px; }
+  .menu-list .menu-btn.primary, .garage-panel .menu-btn.primary,
+  .missions-panel .menu-btn.primary {
+    background: linear-gradient(180deg, var(--chaos-orange-hi), var(--chaos-orange) 55%, var(--chaos-orange-deep)) !important;
+    border-color: #ffd9ae !important; border-left-color: #fff !important;
+    color: #160a00 !important; }
+  .menu-list .menu-btn.primary .btn-desc { color: rgba(20,10,0,.88); }
+  .menu-list .menu-btn:hover, .garage-panel .menu-btn:hover,
+  .missions-panel .menu-btn:hover, .library-foot .menu-btn:hover {
+    border-color: rgba(255,160,61,.8) !important; filter: none; }
+  .claim-btn { background: var(--chaos-black-solid) !important; color: #fff !important;
+    border: 1px solid rgba(255,255,255,.28) !important; border-radius: 9px; }
+  .claim-btn:hover:not(:disabled), .claim-btn:focus-visible {
+    background: var(--chaos-orange) !important; color: #160a00 !important; }
+  .claim-btn:disabled { opacity: .45; }
+
+  /* --- customize --- */
+  .garage-panel { width: min(520px, 47vw); }
+  .custom-info { margin: 8px 0 4px; padding: 8px 12px; border-radius: 8px;
+    background: linear-gradient(180deg, var(--chaos-orange-hi), var(--chaos-orange));
+    color: #160a00; font-weight: 800; font-size: 13.5px; letter-spacing: .06em;
+    text-transform: uppercase; }
+  .garage-cat { color: var(--chaos-orange-hi) !important; letter-spacing: .22em; }
+  .garage-opts { gap: 11px !important; }
+  .garage-opt { background: var(--chaos-black-solid) !important; color: #fff !important;
+    border: 1px solid rgba(255,255,255,.24) !important; border-radius: 9px;
+    transition: background .15s, border-color .15s, transform .15s; }
+  .garage-opt:hover { border-color: rgba(255,160,61,.85) !important; background: #141416 !important; color: #fff !important; }
+  .garage-opt[aria-pressed="true"] {
+    background: linear-gradient(180deg, var(--chaos-orange-hi), var(--chaos-orange)) !important;
+    color: #160a00 !important; border-color: #ffd9ae !important;
+    box-shadow: 0 8px 20px rgba(255,122,0,.4); transform: translateY(-1px); }
+  .garage-opt.swatch[aria-pressed="true"] {
+    box-shadow: 0 0 0 3px var(--chaos-orange), 0 8px 20px rgba(255,122,0,.45); }
+  .garage-opt .cost { color: var(--chaos-orange-hi); font-size: .78em; }
+  .garage-opt[aria-pressed="true"] .cost { color: #5b2c00; }
+
+  /* --- library / missions --- */
+  .lib-cat { background: var(--chaos-black-solid) !important; color: #fff !important;
+    border: 1px solid rgba(255,255,255,.24) !important; border-radius: 9px; }
+  .lib-cat:hover { border-color: rgba(255,160,61,.85) !important; background: #141416 !important; color: #fff !important; }
+  .lib-cat[aria-pressed="true"] {
+    background: linear-gradient(180deg, var(--chaos-orange-hi), var(--chaos-orange)) !important;
+    color: #160a00 !important; border-color: #ffd9ae !important; }
+  .lib-item { background: rgba(12,12,14,.92) !important;
+    border: 1px solid rgba(255,255,255,.16) !important; border-radius: 9px; }
+  .lib-item:hover, .lib-item:focus-visible {
+    background: linear-gradient(180deg, var(--chaos-orange-hi), var(--chaos-orange)) !important; }
+  .lib-item:hover .lib-name, .lib-item:focus-visible .lib-name { color: #160a00; }
+  .lib-item:hover .lib-sub, .lib-item:focus-visible .lib-sub { color: rgba(22,10,0,.8); }
+  .lib-item .lib-meta { color: var(--chaos-orange-hi); }
+  .lib-item:hover .lib-meta, .lib-item:focus-visible .lib-meta { color: #5b2c00; }
+  #librarySearch { background: #0a0a0c !important; color: #fff !important;
+    border: 1px solid rgba(255,160,61,.5) !important; border-radius: 9px; }
+  .mission-row, .season-step { background: rgba(12,12,14,.92) !important;
+    border: 1px solid rgba(255,255,255,.16) !important; border-radius: 10px; }
+  .season-step.done { border-color: rgba(255,160,61,.75) !important; }
+  .season-step .rank-emblem { width: 44px; height: 44px; margin: 0 auto 2px; }
+  .season-step .rank-emblem svg { width: 44px; height: 44px; }
+  .season-step .season-rank-name { font-family: var(--cond); font-style: italic;
+    font-weight: 700; letter-spacing: .12em; font-size: 15px; }
+  .m-bar i { background: linear-gradient(90deg, var(--chaos-orange-deep), var(--chaos-orange-hi)) !important; }
+
+  /* --- gameplay HUD: black slabs, orange accents, purple chaos --- */
+  .icon-btns { left: 12px !important; top: calc(10px + var(--safe-t)) !important;
+    transform: none !important; gap: 12px !important; }
+  .icon-btn { background: var(--chaos-black) !important; color: #fff !important;
+    border: 1px solid rgba(255,255,255,.28) !important; border-radius: 10px; }
+  .icon-btn:hover, .icon-btn:focus-visible, .icon-btn:active {
+    background: var(--chaos-orange) !important; color: #160a00 !important; }
+  .icon-btn.chaos-icon { color: #e9d5ff !important; border-color: rgba(192,38,211,.65) !important; }
+  .icon-btn.chaos-icon:hover, .icon-btn.chaos-icon:active {
+    background: #7e22ce !important; color: #fff !important; }
+  body:not(.playing) .icon-btns { display: none; }
+  .slab-body { background: linear-gradient(180deg, rgba(14,14,16,.92), rgba(5,5,7,.94)) !important;
+    border-color: rgba(255,160,61,.45) !important; }
+  .slab-tab { background: linear-gradient(180deg, var(--chaos-orange-hi), var(--chaos-orange-deep)) !important;
+    color: #160a00 !important; }
+  .nitro-label2 { color: #ffd9ae !important; text-shadow: 0 0 10px rgba(255,122,0,.85) !important; }
+  .nitro-segs { background: rgba(10,6,2,.66) !important; border-color: rgba(255,160,61,.55) !important; }
+  #nitroFill { background: repeating-linear-gradient(90deg, #ffe3c2 0 7px, rgba(59,28,0,.92) 7px 10px),
+      linear-gradient(90deg, #c65300, #ff7a00, #ffa03d) !important;
+    filter: drop-shadow(0 0 7px rgba(255,122,0,.95)) !important; }
+  #speedNum { text-shadow: 0 0 22px rgba(255,122,0,.55), 0 3px 0 rgba(0,0,0,.45), 0 10px 26px rgba(0,0,0,.6) !important; }
+  .speed-unit2 { color: #ffd9ae !important; text-shadow: 0 0 10px rgba(255,122,0,.7) !important; }
+  /* no thumb clusters any more: HUD sits in the true corners */
+  @media (pointer: coarse) {
+    .slab-br { bottom: calc(14px + var(--safe-b)) !important; }
+    #hudSpeed { bottom: calc(12px + var(--safe-b)) !important; }
+  }
+  body.fake-landscape .slab-br { bottom: 14px !important; }
+  body.fake-landscape #hudSpeed { bottom: 12px !important; }
+  body.fake-landscape .icon-btns { left: 12px !important; top: 10px !important; }
+
+  /* --- chaos clock accents --- */
+  #chaosSubmit { background: linear-gradient(180deg, var(--chaos-orange-hi), var(--chaos-orange) 55%, var(--chaos-orange-deep)) !important;
+    color: #160a00 !important; border: 1px solid #ffd9ae !important; }
+  .chaos-kicker { color: var(--chaos-orange-hi) !important; letter-spacing: .34em; }
+
+  /* --- short landscape phones: compact but spaced --- */
+  @media (orientation: landscape) and (max-height: 560px) {
+    #startOverlay .reel-rows { width: min(320px, 40vw); gap: 10px !important;
+      bottom: calc(30px + var(--safe-b)); }
+    #startOverlay .reel-row { min-height: 44px; padding: 6px 13px; }
+    #startOverlay .reel-row .rr-main { font-size: clamp(16px, 4.8vh, 20px); }
+    #startOverlay .reel-row .rr-sub { font-size: 10.5px; }
+    #startOverlay .reel-row .rr-desc { font-size: 11.5px; }
+    #startOverlay .reel-row.selected .rr-desc { max-height: 34px; }
+    #startOverlay .reel-drive { min-height: clamp(40px, 11vh, 50px); }
+    .rank-badge { padding: 5px 10px 5px 7px; gap: 8px; }
+    .rank-emblem, .rank-emblem svg { width: 38px; height: 38px; }
+    .rank-name { font-size: 16px; }
+    .rank-meta { min-width: 92px; }
+    .rank-xp { font-size: 9px; }
+    .wallet-chip { font-size: 13px; }
+    .garage-panel { width: min(500px, 52vw); }
+    .menu-list { gap: 10px !important; }
+  }
+  body.fake-landscape #startOverlay .reel-rows { width: min(320px, 40vh); gap: 10px !important; bottom: 28px; }
+  body.fake-landscape #startOverlay .reel-row { min-height: 44px; padding: 6px 13px; }
+  body.fake-landscape #startOverlay .reel-row .rr-main { font-size: clamp(16px, 4.8vw, 20px); }
+  body.fake-landscape .rank-badge { padding: 5px 10px 5px 7px; gap: 8px; }
+  body.fake-landscape .rank-emblem, body.fake-landscape .rank-emblem svg { width: 38px; height: 38px; }
+  body.fake-landscape .rank-name { font-size: 16px; }
+  body.fake-landscape .garage-panel { width: min(500px, 52vh); }
+
+  /* v12.1 mobile menu reflow: rows stack vertically in rotated
+     landscape too, nothing truncates, rank badge wraps */
+  .reel-row .rr-main, .reel-row .rr-sub, .reel-row .rr-desc {
+    white-space: normal; width: 100%; overflow-wrap: break-word; }
+  .rank-xp { white-space: normal; }
+  .rank-badge { max-width: min(430px, 56vw); }
+  @media (orientation: landscape) and (max-height: 560px) {
+    #startOverlay .reel-row { flex-direction: column; align-items: flex-start; }
+    #startOverlay .reel-rows { width: min(310px, 41vw); gap: 9px !important; }
+    #startOverlay .reel-row { min-height: 42px; }
+    .rank-badge { max-width: 54vw; }
+  }
+  body.fake-landscape #startOverlay .reel-title {
+    font-size: clamp(25px, 7.4vw, 36px); white-space: normal; line-height: .95; }
+  body.fake-landscape #startOverlay .reel-title br { display: block; }
+  body.fake-landscape #startOverlay .reel-head { max-width: 46vh; }
+  body.fake-landscape #startOverlay .reel-rows {
+    width: min(300px, 39vh); gap: 8px !important; bottom: 24px; }
+  body.fake-landscape #startOverlay .reel-row {
+    flex-direction: column; align-items: flex-start;
+    min-height: 38px; padding: 5px 12px; }
+  body.fake-landscape #startOverlay .reel-row .rr-main { font-size: clamp(15px, 4.4vw, 19px); }
+  body.fake-landscape #startOverlay .reel-row .rr-sub { font-size: 10px; }
+  body.fake-landscape #startOverlay .reel-row .rr-desc { font-size: 11px; }
+  body.fake-landscape #startOverlay .reel-row.selected .rr-desc { max-height: 36px; }
+  body.fake-landscape #startOverlay .reel-drive { min-height: 40px; font-size: 20px; }
+  body.fake-landscape .rank-badge { max-width: 52vh; }
+  body.fake-landscape .rank-meta { min-width: 84px; }
+
+  /* v12.2 rotated-phone menu: title and rows share 390px of stage
+     height without overlap; unselected subtitles fold away */
+  body.fake-landscape #startOverlay .reel-row .rr-sub { display: none; }
+  body.fake-landscape #startOverlay .reel-row.selected .rr-sub { display: block; }
+  body.fake-landscape #startOverlay .reel-row { min-height: 34px; }
+  body.fake-landscape #startOverlay .reel-rows { gap: 7px !important; bottom: 20px; }
+  body.fake-landscape #startOverlay .reel-drive { min-height: 38px; }
+  body.fake-landscape #startOverlay .reel-icons { margin-top: 4px; }
+
+  /* v12.3 customize: swatches keep their paint colour, category
+     labels join the orange/black theme */
+  .garage-opt.swatch { background: var(--sw, #333) !important; }
+  .garage-opt.swatch[aria-pressed="true"] { background: var(--sw, #333) !important; }
+  .garage-cat { background: transparent !important; color: var(--chaos-orange-hi) !important;
+    border: 0 !important; box-shadow: none !important; }
+
+  /* v12.4 chaos banner clears the corner nitro/speed HUD */
+  #chaosBanner { bottom: calc(158px + var(--safe-b)) !important; }
+  @media (orientation: landscape) and (max-height: 560px) {
+    #chaosBanner { bottom: calc(128px + var(--safe-b)) !important; }
+  }
+  body.fake-landscape #chaosBanner { bottom: 124px !important; }
 </style>
 </head>
 <body>
@@ -2183,67 +2487,47 @@
   </div>
 
   <div class="icon-btns">
-    <button class="icon-btn wide" id="menuBtn" aria-label="Open game menu">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <button class="icon-btn wide" id="menuBtn" aria-label="Pause game">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>
     </button>
-    <button class="icon-btn" id="soundBtn" aria-label="Sound">
-      <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4.5v-15L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <button class="icon-btn chaos-icon" id="chaosBtn" aria-label="Open Chaos Clock now">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 5.2a6.8 6.8 0 0 1 6.8 6.8M12 18.8A6.8 6.8 0 0 1 5.2 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="2.1"/></svg>
     </button>
-    <button class="icon-btn wide" id="hornBtn" aria-label="Horn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l7 5V5l-7 5H3z"/><path d="M16 9.5a3.6 3.6 0 0 1 0 5M18.6 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <button class="icon-btn wide" id="orientBtn" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 
   <div id="popup"></div>
   <div id="altChip" aria-hidden="true">ALTITUDE 0 m</div>
 
-  <div class="controls">
-    <div class="cluster">
-      <button type="button" class="ctl" data-action="left" aria-label="Left">
-        <svg viewBox="0 0 24 24"><path d="M15.5 4.5 8 12l7.5 7.5 2.3-2.3L12.6 12l5.2-5.2z"/></svg><span>Left</span>
-      </button>
-      <button type="button" class="ctl" data-action="right" aria-label="Right">
-        <svg viewBox="0 0 24 24"><path d="m8.5 4.5 7.5 7.5-7.5 7.5-2.3-2.3 5.2-5.2-5.2-5.2z"/></svg><span>Right</span>
-      </button>
-    </div>
-    <div class="cluster">
-      <button type="button" class="ctl small" data-action="brake" aria-label="Brake">
-        <svg viewBox="0 0 24 24"><path d="M12 3v13m0 0 5.5-5.5M12 16l-5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 21h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Brake</span>
-      </button>
-      <button type="button" class="ctl small" data-action="gas" aria-label="Gas">
-        <svg viewBox="0 0 24 24"><path d="M12 21V8m0 0L6.5 13.5M12 8l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 3h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Gas</span>
-      </button>
-      <button type="button" class="ctl nitro" data-action="nitro" aria-label="Nitro">
-        <svg viewBox="0 0 24 24"><path d="M12 2c1 4-3 5.5-3 9a3.2 3.2 0 0 0 6.4 0c0-1.2-.5-2.2-1.1-3.2C16.5 9.4 18 11.6 18 14.2A6 6 0 0 1 6 14.2C6 8.8 11 6.4 12 2z"/></svg><span>Nitro</span>
-      </button>
-    </div>
-  </div>
 </div>
 
 <div class="overlay hero-overlay hidden" id="startOverlay">
   <div class="reel-menu" id="reelMenu" role="dialog" aria-label="Main menu">
     <div class="reel-head">
-      <p class="reel-tag">SUNSET DRIVE · CHAOS CLOCK</p>
-      <h1 class="reel-title">BLUE <br>PEYKAN</h1>
+      <p class="reel-tag">EVERY 30 SECONDS, REALITY CHANGES</p>
+      <h1 class="reel-title" aria-label="CHAOS RACING">CHA<span class="portal-o" aria-hidden="true">O</span>S<br>RACING</h1>
       <div class="reel-icons">
         <button class="reel-icon" id="settingsBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5zm9 5.2 2 1.2-2 3.4-2.3-.9a8.6 8.6 0 0 1-1.7 1L16.6 21h-4l-.4-2.6a8.6 8.6 0 0 1-1.7-1l-2.3.9-2-3.4 2-1.2a8.8 8.8 0 0 1 0-2L6.2 10.5l2-3.4 2.3.9a8.6 8.6 0 0 1 1.7-1L12.6 4h4l.4 2.6a8.6 8.6 0 0 1 1.7 1l2.3-.9 2 3.4-2 1.2a8.8 8.8 0 0 1 0 2z" transform="scale(.92) translate(1,1)"/></svg></button>
-        <button class="reel-icon" id="menuSoundBtn" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4.5v-15L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-        <button class="reel-icon" id="landscapeBtn" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
-    <div class="reel-badge" aria-label="Player level and wallet">
-      <span class="lv">LV <b id="levelBadge">1</b></span>
-      <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fbbf24" stroke="#b45309" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#b45309" stroke-width="2"/></svg> <b id="walletCoins">0</b></span>
-      <span><svg viewBox="0 0 24 24"><path d="M12 2 21 9l-9 13L3 9z" fill="#67e8f9" stroke="#0e7490" stroke-width="1.6"/></svg> <b id="walletGems">0</b></span>
+    <div class="reel-badge rank-badge" aria-label="Player rank and wallet">
+      <span class="rank-emblem" id="rankEmblem" aria-hidden="true"></span>
+      <span class="rank-meta">
+        <span class="rank-name" id="rankName">ROOKIE</span>
+        <span class="rank-honor" aria-hidden="true"><i id="rankHonorFill"></i></span>
+        <span class="rank-xp" id="rankXp">0 XP · SESSION</span>
+      </span>
+      <span class="wallet-chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fbbf24" stroke="#b45309" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#b45309" stroke-width="2"/></svg> <b id="walletCoins">0</b></span>
+      <span class="wallet-chip"><svg viewBox="0 0 24 24"><path d="M12 2 21 9l-9 13L3 9z" fill="#c084fc" stroke="#7e22ce" stroke-width="1.6"/></svg> <b id="walletGems">0</b></span>
       <span id="bestChip" hidden>BEST <b id="bestScoreVal">0</b></span>
     </div>
     <nav class="reel-rows" aria-label="Main menu">
-      <button class="reel-row selected" id="rowChaos" aria-pressed="true"><span class="rr-main">Chaos Drive</span><span class="rr-sub"><b id="chaosCountChip">2392</b> events</span></button>
-      <button class="reel-row" id="rowCruise" aria-pressed="false"><span class="rr-main">Cruise</span><span class="rr-sub">free drive · no clock</span></button>
-      <button class="reel-row" id="garageBtn"><span class="rr-main">Garage</span><span class="rr-sub">Blue Peykan<em class="gold-tag">YOUR CAR</em></span></button>
-      <button class="reel-row" id="moreBtn"><span class="rr-main">More</span><span class="rr-sub">library · missions · settings</span></button>
+      <button class="reel-row selected" id="rowChaos" aria-pressed="true"><span class="rr-main">Chaos Drive</span><span class="rr-sub"><b id="chaosCountChip">2392</b> events · clock every 30s</span><span class="rr-desc">The only mode. Type a wish, bend reality, survive the traffic.</span></button>
+      <button class="reel-row" id="garageBtn" aria-pressed="false"><span class="rr-main">Customize</span><span class="rr-sub">paint · rims · glow · kit</span><span class="rr-desc">Style your car up close on the road, with live preview.</span></button>
+      <button class="reel-row" id="tiltBtn" aria-pressed="false"><span class="rr-main" id="tiltBtnLabel">Enable Tilt Steering</span><span class="rr-sub" id="tiltBtnSub">tilt phone · swipe up = nitro</span><span class="rr-desc">No steering buttons. Tilt to steer; drag still works as backup.</span></button>
+      <button class="reel-row" id="moreBtn" aria-pressed="false"><span class="rr-main">More</span><span class="rr-sub">library · missions · settings</span><span class="rr-desc">Browse all chaos events, missions, sound and fullscreen.</span></button>
       <button class="reel-drive" id="startBtn" disabled>Loading…</button>
     </nav>
-    <p class="reel-version">BLUE PEYKAN v11 · LANDSCAPE ONLY · ENGLISH · FINGLISH INPUT</p>
+    <p class="reel-version">CHAOS RACING v12 · TILT · SWIPE NITRO · FINGLISH INPUT</p>
   </div>
 </div>
 
@@ -2267,13 +2551,12 @@
   <div class="menu-panel" role="dialog" aria-label="How to play">
     <h1 class="game-title" style="font-size:clamp(32px,8vw,46px)">How to Play</h1>
     <ul class="help-list">
-      <li><strong>Steer</strong> with the Left and Right buttons, the arrow keys, or by dragging on the road.</li>
-      <li><strong>Gas, Brake and Nitro</strong> are on the right. Near misses and coins charge your nitro.</li>
-      <li><strong>Weave through 5 lanes</strong> of traffic and grab coins. Three crashes end the run.</li>
-      <li><strong>Bombs really explode:</strong> a red ring marks where one will land — change lanes before the fuse runs out, or fly over it. Gifts, eggs, hearts and stars are worth collecting; bananas and oil will spin you out.</li>
-      <li><strong>Festivals:</strong> wish for Christmas, Halloween, Nowruz, Valentine, Diwali, Eid, Easter, Holi, carnival and more — the whole road dresses up.</li>
-      <li><strong>Chaos Clock:</strong> every 30 seconds the world freezes and you get 10 seconds to type any wish — in English or Finglish. &ldquo;Make my car fly&rdquo;, &ldquo;barf biad&rdquo;, &ldquo;mashin parvaz kone&rdquo; — spelling mistakes are fine, and you can combine wishes. Press <strong>C</strong> to open the clock early.</li>
-      <li><strong>Menu</strong> pauses the game whenever you need a break.</li>
+      <li><strong>Mobile:</strong> tilt your phone to steer — no buttons. The car drives itself. <strong>Swipe up</strong> for nitro, <strong>swipe down</strong> to brake. If tilt is unavailable, drag left or right on the road.</li>
+      <li><strong>Desktop:</strong> A/D or arrow keys steer, W/↑ boosts, S/↓ brakes, Shift or Space fires nitro, C opens the Chaos Clock, P/Esc pauses.</li>
+      <li><strong>Traffic</strong> starts busy and gets heavier step by step the longer you survive. Near misses and coins charge your nitro. Three crashes end the run.</li>
+      <li><strong>Bombs really explode:</strong> a red ring marks where one will land — change lanes before the fuse runs out, or fly over it. Gifts, hearts and stars are worth collecting; bananas and oil will spin you out.</li>
+      <li><strong>Chaos Clock:</strong> every 30 seconds the world freezes and you get 10 seconds to type any wish — in English or Finglish. &ldquo;Make my car fly&rdquo;, &ldquo;barf biad&rdquo;, &ldquo;mashin parvaz kone&rdquo; — spelling mistakes are fine, and you can combine wishes.</li>
+      <li><strong>Rank:</strong> earn session XP from score, distance and missions. Your emblem and honor bar grow richer with every rank.</li>
     </ul>
     <div class="menu-list">
       <button class="menu-btn primary" id="backBtn">Back</button>
@@ -2284,11 +2567,11 @@
 <div class="overlay hidden" id="pauseOverlay">
   <div class="menu-panel" role="dialog" aria-label="Game menu">
     <h1 class="game-title" style="font-size:clamp(32px,8vw,46px)">Game Menu</h1>
-    <p class="game-sub">Paused — the Peykan is waiting for you</p>
+    <p class="game-sub">Paused — reality is holding its breath</p>
     <p class="chaos-pause-info" id="pauseChaosInfo"></p>
     <nav class="menu-list" aria-label="Game menu">
       <button class="menu-btn primary" id="resumeBtn">Resume</button>
-      <button class="menu-btn garage-btn" id="garageBtn2">Garage</button>
+      <button class="menu-btn garage-btn" id="garageBtn2">Customize</button>
       <button class="menu-btn library-btn" id="moreBtn2">More · Library · Missions</button>
       <button class="menu-btn" id="restartBtn1">Restart</button>
       <button class="menu-btn" id="mainMenuBtn">Main Menu</button>
@@ -2299,7 +2582,7 @@
 <div class="overlay hidden" id="overOverlay">
   <div class="menu-panel" role="dialog" aria-label="End of the road">
     <h1 class="game-title" style="font-size:clamp(34px,9vw,52px)">End of the Road</h1>
-    <p class="game-sub" id="overMsg">The Peykan is tired, but the road is still calling</p>
+    <p class="game-sub" id="overMsg">The portal is still open. One more run?</p>
     <div class="final-stats">
       <div class="fs"><div class="v" id="fScore">0</div><div class="k">Score</div></div>
       <div class="fs"><div class="v" id="fDist">0</div><div class="k">Distance (m)</div></div>
@@ -2311,14 +2594,14 @@
     <nav class="menu-list" aria-label="Game over menu">
       <button class="menu-btn primary" id="againBtn">Drive Again</button>
       <button class="menu-btn" id="mainMenuBtn2">Main Menu</button>
-      <button class="menu-btn fs-btn" id="landscapeBtn3"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="fs-label">Fullscreen</span></button>
     </nav>
   </div>
 </div>
 <div class="overlay hidden" id="garageOverlay">
-  <div class="garage-panel" role="dialog" aria-label="Garage">
-    <h2>GARAGE</h2>
-    <p class="panel-sub">Make the Peykan yours — choices stay for this session. Wallet: <b id="garageCoins">0</b> coins · <b id="garageGems">0</b> diamonds</p>
+  <div class="garage-panel" role="dialog" aria-label="Customize your car">
+    <h2>CUSTOMIZE</h2>
+    <p class="panel-sub">Your car, up close on the road — every change previews live. Session wallet: <b id="garageCoins">0</b> coins · <b id="garageGems">0</b> diamonds</p>
+    <div class="custom-info" id="customInfo" aria-live="polite">PAINT · Chaos Blue — selected</div>
     <div id="garageBody"></div>
     <div class="menu-list">
       <button class="menu-btn primary" id="garageBackBtn">Done</button>
@@ -2330,7 +2613,7 @@
     <h2>DAILY MISSIONS</h2>
     <p class="panel-sub">Local records only — no online leaderboard. Progress is kept for this session.</p>
     <div id="missionsBody"></div>
-    <h2 style="margin-top:16px;font-size:22px">SEASON TRACK</h2>
+    <h2 style="margin-top:16px;font-size:22px">RANK TRACK</h2>
     <p class="panel-sub" id="seasonInfo"></p>
     <div class="season-track" id="seasonTrack"></div>
     <div class="menu-list">
@@ -2357,7 +2640,7 @@
 
 <div id="chaosOverlay" role="dialog" aria-modal="true" aria-label="Chaos Clock">
   <div class="chaos-card">
-    <div class="chaos-kicker">BLUE PEYKAN</div>
+    <div class="chaos-kicker">CHAOS RACING</div>
     <h2 class="chaos-title">CHAOS CLOCK</h2>
     <div class="chaos-clockwrap" aria-hidden="true">
       <svg viewBox="0 0 280 320" shape-rendering="crispEdges" role="img" aria-label="Golden pocket watch"><rect x="100" y="10" width="80" height="10" fill="#17100a"/><rect x="80" y="20" width="30" height="10" fill="#17100a"/><rect x="170" y="20" width="30" height="10" fill="#17100a"/><rect x="80" y="30" width="20" height="10" fill="#17100a"/><rect x="180" y="30" width="20" height="10" fill="#17100a"/><rect x="70" y="40" width="10" height="10" fill="#17100a"/><rect x="80" y="40" width="10" height="10" fill="#f7b733"/><rect x="90" y="40" width="10" height="10" fill="#17100a"/><rect x="180" y="40" width="10" height="10" fill="#17100a"/><rect x="190" y="40" width="10" height="10" fill="#ffd97a"/><rect x="200" y="40" width="10" height="10" fill="#17100a"/><rect x="80" y="50" width="10" height="10" fill="#17100a"/><rect x="90" y="50" width="10" height="10" fill="#f7b733"/><rect x="100" y="50" width="10" height="10" fill="#17100a"/><rect x="170" y="50" width="10" height="10" fill="#17100a"/><rect x="180" y="50" width="10" height="10" fill="#ffd97a"/><rect x="190" y="50" width="10" height="10" fill="#17100a"/><rect x="90" y="60" width="100" height="10" fill="#17100a"/><rect x="110" y="70" width="10" height="10" fill="#17100a"/><rect x="120" y="70" width="40" height="10" fill="#f7b733"/><rect x="160" y="70" width="10" height="10" fill="#17100a"/><rect x="110" y="80" width="10" height="10" fill="#17100a"/><rect x="120" y="80" width="40" height="10" fill="#f7b733"/><rect x="160" y="80" width="10" height="10" fill="#17100a"/><rect x="110" y="90" width="10" height="10" fill="#17100a"/><rect x="120" y="90" width="40" height="10" fill="#f7b733"/><rect x="160" y="90" width="10" height="10" fill="#17100a"/><rect x="50" y="100" width="60" height="10" fill="#17100a"/><rect x="110" y="100" width="60" height="10" fill="#f7b733"/><rect x="170" y="100" width="60" height="10" fill="#17100a"/><rect x="30" y="110" width="20" height="10" fill="#17100a"/><rect x="50" y="110" width="40" height="10" fill="#e8890c"/><rect x="90" y="110" width="80" height="10" fill="#f7b733"/><rect x="170" y="110" width="60" height="10" fill="#ffd97a"/><rect x="230" y="110" width="20" height="10" fill="#17100a"/><rect x="20" y="120" width="10" height="10" fill="#17100a"/><rect x="30" y="120" width="70" height="10" fill="#e8890c"/><rect x="100" y="120" width="80" height="10" fill="#f7b733"/><rect x="180" y="120" width="70" height="10" fill="#ffd97a"/><rect x="250" y="120" width="10" height="10" fill="#17100a"/><rect x="20" y="130" width="10" height="10" fill="#17100a"/><rect x="30" y="130" width="60" height="10" fill="#e8890c"/><rect x="90" y="130" width="120" height="10" fill="#dcebf7"/><rect x="210" y="130" width="40" height="10" fill="#ffd97a"/><rect x="250" y="130" width="10" height="10" fill="#17100a"/><rect x="10" y="140" width="10" height="10" fill="#17100a"/><rect x="20" y="140" width="10" height="10" fill="#9a4a08"/><rect x="30" y="140" width="40" height="10" fill="#e8890c"/><rect x="70" y="140" width="140" height="10" fill="#dcebf7"/><rect x="210" y="140" width="20" height="10" fill="#c7d7e8"/><rect x="230" y="140" width="30" height="10" fill="#ffd97a"/><rect x="260" y="140" width="10" height="10" fill="#17100a"/><rect x="10" y="150" width="10" height="10" fill="#17100a"/><rect x="20" y="150" width="10" height="10" fill="#9a4a08"/><rect x="30" y="150" width="40" height="10" fill="#e8890c"/><rect x="70" y="150" width="20" height="10" fill="#dcebf7"/><rect x="90" y="150" width="120" height="10" fill="#eef4fa"/><rect x="210" y="150" width="20" height="10" fill="#c7d7e8"/><rect x="230" y="150" width="30" height="10" fill="#ffd97a"/><rect x="260" y="150" width="10" height="10" fill="#17100a"/><rect x="10" y="160" width="10" height="10" fill="#17100a"/><rect x="20" y="160" width="10" height="10" fill="#9a4a08"/><rect x="30" y="160" width="30" height="10" fill="#e8890c"/><rect x="60" y="160" width="30" height="10" fill="#dcebf7"/><rect x="90" y="160" width="120" height="10" fill="#eef4fa"/><rect x="210" y="160" width="30" height="10" fill="#c7d7e8"/><rect x="240" y="160" width="20" height="10" fill="#ffd97a"/><rect x="260" y="160" width="10" height="10" fill="#17100a"/><rect x="10" y="170" width="10" height="10" fill="#17100a"/><rect x="20" y="170" width="20" height="10" fill="#9a4a08"/><rect x="40" y="170" width="20" height="10" fill="#e8890c"/><rect x="60" y="170" width="30" height="10" fill="#dcebf7"/><rect x="90" y="170" width="120" height="10" fill="#eef4fa"/><rect x="210" y="170" width="30" height="10" fill="#c7d7e8"/><rect x="240" y="170" width="20" height="10" fill="#ffd97a"/><rect x="260" y="170" width="10" height="10" fill="#17100a"/><rect x="10" y="180" width="10" height="10" fill="#17100a"/><rect x="20" y="180" width="20" height="10" fill="#9a4a08"/><rect x="40" y="180" width="20" height="10" fill="#e8890c"/><rect x="60" y="180" width="30" height="10" fill="#dcebf7"/><rect x="90" y="180" width="120" height="10" fill="#eef4fa"/><rect x="210" y="180" width="30" height="10" fill="#c7d7e8"/><rect x="240" y="180" width="20" height="10" fill="#ffd97a"/><rect x="260" y="180" width="10" height="10" fill="#17100a"/><rect x="10" y="190" width="10" height="10" fill="#17100a"/><rect x="20" y="190" width="20" height="10" fill="#9a4a08"/><rect x="40" y="190" width="20" height="10" fill="#e8890c"/><rect x="60" y="190" width="30" height="10" fill="#dcebf7"/><rect x="90" y="190" width="120" height="10" fill="#eef4fa"/><rect x="210" y="190" width="30" height="10" fill="#c7d7e8"/><rect x="240" y="190" width="20" height="10" fill="#ffd97a"/><rect x="260" y="190" width="10" height="10" fill="#17100a"/><rect x="10" y="200" width="10" height="10" fill="#17100a"/><rect x="20" y="200" width="30" height="10" fill="#9a4a08"/><rect x="50" y="200" width="10" height="10" fill="#e8890c"/><rect x="60" y="200" width="30" height="10" fill="#dcebf7"/><rect x="90" y="200" width="120" height="10" fill="#eef4fa"/><rect x="210" y="200" width="30" height="10" fill="#c7d7e8"/><rect x="240" y="200" width="20" height="10" fill="#ffd97a"/><rect x="260" y="200" width="10" height="10" fill="#17100a"/><rect x="10" y="210" width="10" height="10" fill="#17100a"/><rect x="20" y="210" width="30" height="10" fill="#9a4a08"/><rect x="50" y="210" width="10" height="10" fill="#e8890c"/><rect x="60" y="210" width="30" height="10" fill="#dcebf7"/><rect x="90" y="210" width="120" height="10" fill="#eef4fa"/><rect x="210" y="210" width="30" height="10" fill="#c7d7e8"/><rect x="240" y="210" width="20" height="10" fill="#ffd97a"/><rect x="260" y="210" width="10" height="10" fill="#17100a"/><rect x="10" y="220" width="10" height="10" fill="#17100a"/><rect x="20" y="220" width="40" height="10" fill="#9a4a08"/><rect x="60" y="220" width="30" height="10" fill="#dcebf7"/><rect x="90" y="220" width="120" height="10" fill="#eef4fa"/><rect x="210" y="220" width="30" height="10" fill="#c7d7e8"/><rect x="240" y="220" width="20" height="10" fill="#ffd97a"/><rect x="260" y="220" width="10" height="10" fill="#17100a"/><rect x="10" y="230" width="10" height="10" fill="#17100a"/><rect x="20" y="230" width="40" height="10" fill="#9a4a08"/><rect x="60" y="230" width="30" height="10" fill="#dcebf7"/><rect x="90" y="230" width="120" height="10" fill="#eef4fa"/><rect x="210" y="230" width="30" height="10" fill="#c7d7e8"/><rect x="240" y="230" width="20" height="10" fill="#ffd97a"/><rect x="260" y="230" width="10" height="10" fill="#17100a"/><rect x="10" y="240" width="10" height="10" fill="#17100a"/><rect x="20" y="240" width="40" height="10" fill="#9a4a08"/><rect x="60" y="240" width="30" height="10" fill="#dcebf7"/><rect x="90" y="240" width="120" height="10" fill="#eef4fa"/><rect x="210" y="240" width="30" height="10" fill="#c7d7e8"/><rect x="240" y="240" width="20" height="10" fill="#ffd97a"/><rect x="260" y="240" width="10" height="10" fill="#17100a"/><rect x="10" y="250" width="10" height="10" fill="#17100a"/><rect x="20" y="250" width="40" height="10" fill="#9a4a08"/><rect x="60" y="250" width="30" height="10" fill="#dcebf7"/><rect x="90" y="250" width="120" height="10" fill="#eef4fa"/><rect x="210" y="250" width="30" height="10" fill="#c7d7e8"/><rect x="240" y="250" width="20" height="10" fill="#ffd97a"/><rect x="260" y="250" width="10" height="10" fill="#17100a"/><rect x="10" y="260" width="10" height="10" fill="#17100a"/><rect x="20" y="260" width="50" height="10" fill="#9a4a08"/><rect x="70" y="260" width="20" height="10" fill="#dcebf7"/><rect x="90" y="260" width="120" height="10" fill="#eef4fa"/><rect x="210" y="260" width="20" height="10" fill="#c7d7e8"/><rect x="230" y="260" width="30" height="10" fill="#ffd97a"/><rect x="260" y="260" width="10" height="10" fill="#17100a"/><rect x="10" y="270" width="10" height="10" fill="#17100a"/><rect x="20" y="270" width="50" height="10" fill="#9a4a08"/><rect x="70" y="270" width="160" height="10" fill="#c7d7e8"/><rect x="230" y="270" width="30" height="10" fill="#ffd97a"/><rect x="260" y="270" width="10" height="10" fill="#17100a"/><rect x="20" y="280" width="10" height="10" fill="#17100a"/><rect x="30" y="280" width="50" height="10" fill="#9a4a08"/><rect x="80" y="280" width="10" height="10" fill="#e8890c"/><rect x="90" y="280" width="120" height="10" fill="#c7d7e8"/><rect x="210" y="280" width="30" height="10" fill="#f7b733"/><rect x="240" y="280" width="10" height="10" fill="#ffd97a"/><rect x="250" y="280" width="10" height="10" fill="#17100a"/><rect x="20" y="290" width="10" height="10" fill="#17100a"/><rect x="30" y="290" width="50" height="10" fill="#9a4a08"/><rect x="80" y="290" width="80" height="10" fill="#e8890c"/><rect x="160" y="290" width="80" height="10" fill="#f7b733"/><rect x="240" y="290" width="10" height="10" fill="#ffd97a"/><rect x="250" y="290" width="10" height="10" fill="#17100a"/><rect x="30" y="300" width="20" height="10" fill="#17100a"/><rect x="50" y="300" width="40" height="10" fill="#9a4a08"/><rect x="90" y="300" width="80" height="10" fill="#e8890c"/><rect x="170" y="300" width="60" height="10" fill="#f7b733"/><rect x="230" y="300" width="20" height="10" fill="#17100a"/><rect x="50" y="310" width="180" height="10" fill="#17100a"/><rect x="141" y="139" width="8" height="8" fill="#7d93ad"/><rect x="172" y="147" width="8" height="8" fill="#7d93ad"/><rect x="195" y="170" width="8" height="8" fill="#7d93ad"/><rect x="203" y="201" width="8" height="8" fill="#7d93ad"/><rect x="195" y="232" width="8" height="8" fill="#7d93ad"/><rect x="172" y="255" width="8" height="8" fill="#7d93ad"/><rect x="141" y="263" width="8" height="8" fill="#7d93ad"/><rect x="110" y="255" width="8" height="8" fill="#7d93ad"/><rect x="87" y="232" width="8" height="8" fill="#7d93ad"/><rect x="79" y="201" width="8" height="8" fill="#7d93ad"/><rect x="87" y="170" width="8" height="8" fill="#7d93ad"/><rect x="110" y="147" width="8" height="8" fill="#7d93ad"/><circle id="chaosRing" cx="145" cy="205" r="78" fill="none" stroke="#f7b733" stroke-width="7" stroke-linecap="round" stroke-dasharray="490" stroke-dashoffset="0" transform="rotate(-90 145 205)" opacity="0.9"/><g id="chaosHand"><rect x="139" y="150" width="12" height="60" fill="#2e3d5c"/><rect x="139" y="199" width="46" height="12" fill="#2e3d5c"/></g><rect x="136" y="196" width="18" height="18" fill="#17100a"/><rect x="141" y="201" width="8" height="8" fill="#f7b733"/></svg>
@@ -7122,19 +7405,25 @@ function initGame() {
      (adaptSample) steps an internal scale down only while frame
      times stay slow, and back up as soon as they recover — a
      capable phone sits at full resolution, never parked low. */
+  /* v12 performance-first profile. Jonas's phone lagged severely, so
+     mobile sheds the expensive passes first (no MSAA resolve, no
+     image-based lighting, smaller/rarer shadows + reflection, coarser
+     bloom, fewer particles/props) while keeping a 1.75x pixel ratio
+     so the image stays sharp instead of pixelated. Desktop keeps the
+     full look. Adaptive levels below shed effects before resolution. */
   var QUALITY = {
-    label: 'High', dprCap: 2, dprCapMobile: 2,
-    maxPixels: SOFTWARE_GL ? 1200000 : (isMobile ? 4200000 : 6500000),
-    shadowSize: 2048, shadowSizeMobile: 1024, shadowInterval: 1, shadowIntervalMobile: 2, shadowSpan: 46,
-    reflScale: 0.5, reflScaleMobile: 0.42, reflMaxW: 704, reflMaxH: 396,
-    reflMaxWMobile: 448, reflMaxHMobile: 252, reflInterval: 2, reflIntervalMobile: 3,
+    label: 'Chaos', dprCap: 2, dprCapMobile: 1.9,
+    maxPixels: SOFTWARE_GL ? 1200000 : (isMobile ? 2600000 : 6500000),
+    shadowSize: 2048, shadowSizeMobile: 768, shadowInterval: 1, shadowIntervalMobile: 3, shadowSpan: 40,
+    reflScale: 0.5, reflScaleMobile: 0.34, reflMaxW: 704, reflMaxH: 396,
+    reflMaxWMobile: 320, reflMaxHMobile: 180, reflInterval: 2, reflIntervalMobile: 4,
     reflStrength: 0.54, reflDetail: 2,
-    bloomStrength: 0.42, bloomRadius: 0.6, bloomThreshold: 0.85, bloomDiv: 2, bloomDivMobile: 4,
+    bloomStrength: 0.42, bloomRadius: 0.6, bloomThreshold: 0.85, bloomDiv: 2, bloomDivMobile: 6,
     blurTaps: 5, blurTapsMobile: 3, blurScale: 1.0, particles: 160, env: 2, aniso: 16,
     texRoad: SOFTWARE_GL ? 512 : 1024,
-    texDirt: SOFTWARE_GL ? 256 : 512,
-    texRock: SOFTWARE_GL ? 256 : 512,
-    msaa: 4, msaaMobile: 2, envMap: true, spot: true
+    texDirt: SOFTWARE_GL ? 256 : (isMobile ? 384 : 512),
+    texRock: SOFTWARE_GL ? 256 : (isMobile ? 384 : 512),
+    msaa: 4, msaaMobile: 0, envMap: !isMobile, spot: true
   };
   var PERF_LEVEL = 0; /* 0 = full look; adaptive steps 1..3 under sustained load */
   var Q = { eff: null, particleCap: 160, blurScale: 1 };
@@ -7146,25 +7435,30 @@ function initGame() {
          first (levels 1-2 keep full resolution); only the deepest
          level trims pixel ratio, and effectivePixelRatio floors it
          at 1.25 so it can never go pixelated. */
+      /* effects shed first (L1: reflection/bloom/props/particles,
+         L2: reflection+bloom off on mobile), resolution only at L2+ */
       dprCap: (SOFTWARE_GL ? 0.6 : (isMobile ? p.dprCapMobile : p.dprCap)) *
-        [1, 1, 0.92, 0.84][L],
+        [1, 1, 0.9, 0.8][L],
       maxPixels: p.maxPixels,
-      shadowSize: SOFTWARE_GL ? 512 : (isMobile || L >= 2 ? p.shadowSizeMobile : p.shadowSize),
-      shadowInterval: (isMobile ? p.shadowIntervalMobile : p.shadowInterval) + L,
+      shadowSize: SOFTWARE_GL ? 512 : (isMobile ? (L >= 2 ? 512 : p.shadowSizeMobile)
+        : (L >= 2 ? 1024 : p.shadowSize)),
+      shadowInterval: (isMobile ? p.shadowIntervalMobile : p.shadowInterval) + L * 2,
       shadowSpan: p.shadowSpan,
       reflScale: isMobile ? p.reflScaleMobile : p.reflScale,
       reflMaxW: isMobile ? p.reflMaxWMobile : p.reflMaxW,
       reflMaxH: isMobile ? p.reflMaxHMobile : p.reflMaxH,
-      reflInterval: (isMobile ? p.reflIntervalMobile : p.reflInterval) + L * 2,
-      reflStrength: (SOFTWARE_GL || L >= 3) ? 0 : p.reflStrength,
+      reflInterval: (isMobile ? p.reflIntervalMobile : p.reflInterval) + L * 3,
+      reflStrength: (SOFTWARE_GL || L >= (isMobile ? 2 : 3)) ? 0
+        : p.reflStrength * (isMobile && L === 1 ? 0.65 : 1),
       reflDetail: isMobile ? 0 : 1, /* puddle reflection hides instanced fields: invisible there, costly to draw */
-      bloomOn: !SOFTWARE_GL && L < 3,
+      bloomOn: !SOFTWARE_GL && L < (isMobile ? 2 : 3),
       bloomStrength: p.bloomStrength, bloomRadius: p.bloomRadius, bloomThreshold: p.bloomThreshold,
-      bloomDiv: (isMobile ? p.bloomDivMobile : p.bloomDiv) + L,
+      bloomDiv: (isMobile ? p.bloomDivMobile : p.bloomDiv) + L * 2,
       blurTaps: isMobile ? p.blurTapsMobile : p.blurTaps,
-      blurScale: p.blurScale * [1, 0.7, 0.4, 0][L],
-      particles: [160, 128, 96, 64][L], env: SOFTWARE_GL ? 0 : [2, 2, 1, 0][L],
-      aniso: Math.min(p.aniso, GL_CAPS.maxAniso || 1)
+      blurScale: p.blurScale * (isMobile ? [0.45, 0.2, 0, 0][L] : [1, 0.7, 0.4, 0][L]),
+      particles: isMobile ? [96, 72, 48, 32][L] : [160, 128, 96, 64][L],
+      env: SOFTWARE_GL ? 0 : (isMobile ? [1, 1, 0, 0][L] : [2, 2, 1, 0][L]),
+      aniso: Math.min(isMobile ? 8 : p.aniso, GL_CAPS.maxAniso || 1)
     };
     Q.particleCap = Q.eff.particles;
     Q.blurScale = Q.eff.blurScale;
@@ -7964,7 +8258,7 @@ function initGame() {
     shape.closePath();
     var geo = new THREE.ExtrudeGeometry(shape, {
       depth: width - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.9,
-      bevelSegments: IS_MOBILE ? 2 : 5, curveSegments: IS_MOBILE ? 6 : 14, steps: 1
+      bevelSegments: IS_MOBILE ? 3 : 5, curveSegments: IS_MOBILE ? 8 : 14, steps: 1
     });
     geo.translate(0, 0, -(width - bevel * 2) / 2);
     geo.rotateY(-Math.PI / 2); /* shape +x (rear) -> world +z ; front faces -z */
@@ -7996,7 +8290,7 @@ function initGame() {
     glassTraffic: null, wheelMat: null, wheelGeo: null
   };
   CAR_SHARED.glassTraffic = IS_MOBILE
-    ? new THREE.MeshStandardMaterial({ color: 0x1b2f47, metalness: 0.55, roughness: 0.12, envMapIntensity: 0.9 })
+    ? new THREE.MeshStandardMaterial({ color: 0x16283f, metalness: 0.4, roughness: 0.08, transparent: true, opacity: 0.88, envMapIntensity: 0.9 })
     : new THREE.MeshPhysicalMaterial({ color: 0x16283f, metalness: 0.4, roughness: 0.06, transparent: true, opacity: 0.88, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.95 });
   /* one vertex-coloured wheel geometry+material for all traffic cars:
      a single draw call per wheel instead of tire+hub merged pairs */
@@ -8023,7 +8317,7 @@ function initGame() {
     opts = opts || {};
     var detail = opts.detail !== false;
     var car = new THREE.Group();
-    var paint = (IS_MOBILE && !detail)
+    var paint = IS_MOBILE
       ? new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.15, roughness: 0.34, envMapIntensity: 0.5 })
       : new THREE.MeshPhysicalMaterial({
           color: colorHex, metalness: 0.05, roughness: 0.36,
@@ -8032,7 +8326,7 @@ function initGame() {
         });
     var chrome = CAR_SHARED.chrome;
     var blackTrim = CAR_SHARED.blackTrim;
-    var glass = !detail ? CAR_SHARED.glassTraffic
+    var glass = (!detail || IS_MOBILE) ? CAR_SHARED.glassTraffic
       : new THREE.MeshPhysicalMaterial({
           color: 0x16283f, metalness: 0.4, roughness: 0.06, transparent: true, opacity: 0.88,
           clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.95
@@ -8372,8 +8666,8 @@ function initGame() {
   /* Real headlights: two warm-white spotlights from the actual lamps,
      soft penumbra and physical falloff pooling on the wet asphalt,
      on every device (intensity follows darkness in the env apply). */
-  var headSpots = [-0.66, 0.66].map(function (bx) {
-    var spot = new THREE.SpotLight(0xffe0b0, 60, 66, 0.42, 1.0, 1.25);
+  var headSpots = (isMobile ? [0] : [-0.66, 0.66]).map(function (bx) {
+    var spot = new THREE.SpotLight(0xffe0b0, isMobile ? 85 : 60, 66, isMobile ? 0.52 : 0.42, 1.0, 1.25);
     spot.position.set(bx, 0.72, -2.25);
     spot.target.position.set(bx * 1.35, 0, -32);
     player.group.add(spot); player.group.add(spot.target);
@@ -8457,7 +8751,170 @@ function initGame() {
   player.group.add(flameOuter); player.group.add(flameInner);
   var nitroLight = new THREE.PointLight(0x4db2ff, 0, 11, 1.8);
   nitroLight.position.set(player.exhaustPos.x, 0.45, 3.3);
+  nitroLight.visible = false; /* only joins the shader while nitro burns */
   player.group.add(nitroLight);
+
+  /* ---- v12 hero detail pass: sculpted shoulders, hood creases,
+     window chrome, DRLs, tail bar, diffuser, splitter, portal badge,
+     brake discs + spokes. Merged by material: a handful of draws. ---- */
+  (function heroDetail() {
+    var g = new THREE.Group();
+    var chrome = CAR_SHARED.chrome, trim = CAR_SHARED.blackTrim;
+    var orangeMat = new THREE.MeshStandardMaterial({ color: 0xff7a00,
+      emissive: 0xff7a00, emissiveIntensity: 0.55, roughness: 0.4 });
+    var drlMat = new THREE.MeshStandardMaterial({ color: 0xffffff,
+      emissive: 0xcfe8ff, emissiveIntensity: 2.6, roughness: 0.25 });
+    var tailBarMat = new THREE.MeshStandardMaterial({ color: 0x8f1220,
+      emissive: 0xff2233, emissiveIntensity: 2.0, roughness: 0.3 });
+    var portalMat = new THREE.MeshStandardMaterial({ color: 0xa855f7,
+      emissive: 0xc026d3, emissiveIntensity: 1.9, roughness: 0.3 });
+    function add(mesh, x, y, z, rx, ry, rz) {
+      mesh.position.set(x, y, z);
+      if (rx) mesh.rotation.x = rx;
+      if (ry) mesh.rotation.y = ry;
+      if (rz) mesh.rotation.z = rz;
+      g.add(mesh); return mesh;
+    }
+    [-1, 1].forEach(function (side) {
+      /* sculpted fender shoulders over both wheels */
+      [-1.45, 1.45].forEach(function (wz) {
+        var shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 12), player.paint);
+        shoulder.scale.set(0.2, 0.36, 0.95);
+        add(shoulder, side * 0.82, 0.78, wz);
+        var flare = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.035, 8, 24, Math.PI), trim);
+        add(flare, side * 0.86, 0.37, wz, 0, Math.PI / 2, 0);
+      });
+      /* hood crease + side character line */
+      add(roundedBox(0.035, 0.03, 1.5, 0.012, chrome), side * 0.52, 0.955, -1.42, -0.045);
+      add(roundedBox(0.02, 0.028, 2.6, 0.01, orangeMat), side * 0.855, 0.78, 0.1);
+      /* window chrome surround */
+      add(roundedBox(0.03, 0.032, 1.65, 0.012, chrome), side * 0.735, 1.43, 0.3);
+      add(roundedBox(0.03, 0.5, 0.05, 0.012, trim), side * 0.74, 1.18, 0.62);
+      /* DRL slash under each headlamp */
+      add(roundedBox(0.34, 0.045, 0.04, 0.015, drlMat), side * 0.62, 0.56, -2.27, 0, 0, side * -0.12);
+      /* mirror cap in body colour */
+      add(roundedBox(0.06, 0.1, 0.26, 0.02, player.paint), side * 0.95, 1.13, -0.68);
+    });
+    /* raised hood centre + trunk lip */
+    add(roundedBox(0.86, 0.07, 1.45, 0.03, player.paint), 0, 0.955, -1.42, -0.045);
+    add(roundedBox(1.5, 0.06, 0.22, 0.02, player.paint), 0, 1.0, 2.14, 0.1);
+    /* full-width tail light bar */
+    add(roundedBox(1.34, 0.07, 0.045, 0.02, tailBarMat), 0, 0.76, 2.27);
+    /* front splitter + rear diffuser fins */
+    add(roundedBox(1.78, 0.07, 0.42, 0.02, trim), 0, 0.14, -2.38, 0.06);
+    add(roundedBox(1.5, 0.16, 0.3, 0.02, trim), 0, 0.18, 2.36, -0.08);
+    [-0.54, -0.18, 0.18, 0.54].forEach(function (fx) {
+      add(roundedBox(0.045, 0.2, 0.34, 0.01, trim), fx, 0.16, 2.4, -0.08);
+    });
+    /* grille bars + purple portal badge */
+    [-0.1, 0.02].forEach(function (gy) {
+      add(roundedBox(1.16, 0.035, 0.03, 0.012, chrome), 0, 0.68 + gy, -2.29);
+    });
+    var badge = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 10, 28), portalMat);
+    add(badge, 0, 0.68, -2.31);
+    var badgeCore = new THREE.Mesh(new THREE.CircleGeometry(0.062, 24), portalMat);
+    add(badgeCore, 0, 0.68, -2.305, 0, Math.PI, 0);
+    /* shark-fin antenna */
+    var fin = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.13, 4), player.paint);
+    fin.scale.set(0.45, 1, 1.6);
+    add(fin, 0, 1.55, 0.92, -0.25);
+    mergeStatic(g, null);
+    g.traverse(function (o) { o.userData.chaosKeep = true; });
+    player.group.add(g);
+    /* brake discs, orange calipers and 5 spokes inside every wheel */
+    var discMat = new THREE.MeshStandardMaterial({ color: 0xb9c2cc, metalness: 0.85, roughness: 0.35 });
+    player.wheels.forEach(function (spin, wi) {
+      var side = (wi % 2 === 0) ? -1 : 1;
+      var wg = new THREE.Group();
+      var disc = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.05, 24), discMat);
+      disc.rotation.z = Math.PI / 2; disc.position.x = side * 0.06; wg.add(disc);
+      var caliper = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.16, 0.1), orangeMat);
+      caliper.position.set(side * 0.1, 0.1, -0.13); wg.add(caliper);
+      for (var sp = 0; sp < 5; sp++) {
+        var spoke = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.3, 0.075), chrome);
+        var a = sp / 5 * Math.PI * 2;
+        spoke.position.set(side * 0.125, Math.cos(a) * 0.1, Math.sin(a) * 0.1);
+        spoke.rotation.x = -a;
+        wg.add(spoke);
+      }
+      mergeStatic(wg, null);
+      wg.traverse(function (o) { o.userData.chaosKeep = true; });
+      spin.add(wg);
+    });
+  })();
+
+  /* ---- v12 menu portal: the car rolls out of a purple portal that
+     stands on the road behind it in the menu / customize view.
+     Three cheap additive draws + one glow sprite. ---- */
+  var menuPortal = new THREE.Group();
+  var menuPortalUniforms = { uTime: { value: 0 }, uPower: { value: 1 } };
+  (function buildMenuPortal() {
+    var disc = new THREE.Mesh(new THREE.CircleGeometry(2.28, 48),
+      new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide, fog: false, uniforms: menuPortalUniforms,
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+        fragmentShader: [
+          'varying vec2 vUv; uniform float uTime; uniform float uPower;',
+          'void main(){',
+          '  vec2 c = vUv - 0.5;',
+          '  float r = length(c) * 2.0;',
+          '  float ang = atan(c.y, c.x);',
+          '  float swirl = 0.5 + 0.5 * sin(ang * 3.0 - r * 9.0 + uTime * 2.6);',
+          '  float arms = pow(swirl, 2.4);',
+          '  vec3 deep = vec3(0.16, 0.02, 0.34);',
+          '  vec3 mid = vec3(0.48, 0.12, 0.86);',
+          '  vec3 hot = vec3(0.92, 0.55, 1.0);',
+          '  vec3 col = mix(deep, mid, arms);',
+          '  col = mix(col, hot, pow(arms, 3.0) * (1.0 - r));',
+          '  col += hot * smoothstep(0.82, 1.0, r) * 1.4;',
+          '  float a = (1.0 - smoothstep(0.92, 1.0, r)) * (0.32 + arms * 0.62) * uPower;',
+          '  gl_FragColor = vec4(col * a * 1.6, a);',
+          '}'
+        ].join('\n')
+      }));
+    disc.renderOrder = 4;
+    menuPortal.add(disc);
+    var ringMat = new THREE.MeshBasicMaterial({ color: 0xd946ef, transparent: true,
+      opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    var ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.32, 0.075, 10, 64), ringMat);
+    ring1.renderOrder = 5; ring1.name = 'portalRing1';
+    menuPortal.add(ring1);
+    var ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.98, 0.04, 8, 56),
+      new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.8,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    ring2.renderOrder = 5; ring2.name = 'portalRing2';
+    menuPortal.add(ring2);
+    var glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xa855f7,
+      transparent: true, opacity: 0.5, depthWrite: false,
+      blending: THREE.AdditiveBlending, fog: false }));
+    glow.scale.set(7.5, 7.5, 1);
+    menuPortal.add(glow);
+    menuPortal.position.set(-2.45, 1.5, -1.55);
+    menuPortal.rotation.set(-0.04, 0.95, 0); /* faces the menu camera */
+    scene.add(menuPortal);
+  })();
+  var portalT = 0; /* emergence animation progress in the menu */
+  function menuPortalUpdate(dt) {
+    if (!menuPortal.visible) return;
+    menuPortalUniforms.uTime.value = game.time;
+    var r1 = menuPortal.getObjectByName('portalRing1');
+    var r2 = menuPortal.getObjectByName('portalRing2');
+    if (r1) r1.rotation.z = game.time * 0.55;
+    if (r2) r2.rotation.z = -game.time * 0.9;
+    var pulse = 1 + Math.sin(game.time * 2.1) * 0.018;
+    menuPortal.scale.set(pulse, pulse, 1);
+    menuPortal.position.x = game.x - 2.45;
+    if (game.state === 'ready' && !garageOpen && portalT < 1) {
+      portalT = Math.min(1, portalT + dt / 1.5);
+      var e = 1 - Math.pow(1 - portalT, 3);
+      /* rolls out of the portal, along the portal -> road axis */
+      player.group.position.x = game.x + (1 - e) * -1.75;
+      player.group.position.z = (1 - e) * -1.1;
+      player.blob.position.x = player.group.position.x;
+      player.blob.position.z = player.group.position.z;
+    }
+  }
 
   /* exhaust smoke / spark particles */
   var P_COUNT = 160; /* HIGH pool; lower profiles cap emission, never reallocate */
@@ -8791,7 +9248,7 @@ function initGame() {
   /* billboards */
   var billboardDefs = [
     { tex: signTexture([['NITRO COLA', 70], ['TASTE THE SPEED', 42]], '#7c2d12', '#ffe9c9'), x: 20.5 },
-    { tex: signTexture([['BLUE PEYKAN', 68], ['SUNSET EDITION', 44]], '#123a6d', '#eaf4ff'), x: -20.5 },
+    { tex: signTexture([['CHAOS RACING', 62], ['PURPLE PORTAL', 44]], '#2a0a4a', '#f5d0fe'), x: -20.5 },
     { tex: signTexture([['HOTEL MIRAGE', 64], ['NEXT EXIT', 48]], '#3b1454', '#ffd9ec'), x: 20.5 }
   ];
   var billboards = billboardDefs.map(function (def, idx) {
@@ -8899,7 +9356,11 @@ function initGame() {
   /* Iranian street cars + debadged foreign styles, all procedural/original */
   var trafficVariants = ['hatch', 'coupe', 'pickup', 'suv', 'sedan', 'muscle', 'wagon', 'van', 'luxury'];
   var traffic = [];
-  for (var ti = 0; ti < (isMobile ? 7 : 9); ti++) {
+  /* v12: bigger pool, denser from the start, +1 active car every
+     35s of driving (see trafficActiveCount in update). */
+  var TRAFFIC_BASE = isMobile ? 9 : 11;
+  var TRAFFIC_POOL = isMobile ? 13 : 15;
+  for (var ti = 0; ti < TRAFFIC_POOL; ti++) {
     var isTaxi = ti === 3;
     var tcar = buildPeykan(isTaxi ? 0xf2b705 : trafficColors[ti % trafficColors.length], {
       detail: false, taxi: isTaxi, plate: '45 A ' + (210 + ti * 37),
@@ -8908,18 +9369,22 @@ function initGame() {
     scene.add(tcar.group);
     tcar.group.remove(tcar.blob); scene.add(tcar.blob); /* ground shadow */
     traffic.push({
-      refs: tcar, lane: ti % 5, x: LANES[ti % 5], z: -55 - ti * 38,
-      speed: rand(52, 84), counted: false, wobble: Math.random() * 10
+      refs: tcar, lane: ti % 5, x: LANES[ti % 5], z: -48 - ti * 27,
+      speed: rand(50, 84), counted: false, wobble: Math.random() * 10
     });
   }
   function spawnTraffic(t, aheadZ) {
     var free = [0, 1, 2, 3, 4].filter(function (lane) {
-      return !traffic.some(function (o) { return o !== t && o.lane === lane && Math.abs(o.z - aheadZ) < 30; });
+      return !traffic.some(function (o) { return o !== t && o.lane === lane && Math.abs(o.z - aheadZ) < 24; });
     });
     var lane = free.length ? free[Math.random() * free.length | 0] : (Math.random() * LANES.length | 0);
     t.lane = lane; t.x = LANES[lane]; t.z = aheadZ;
-    t.speed = rand(50, 86) + Math.min(14, game.distance / 900);
+    t.speed = rand(48, 84) + Math.min(14, game.distance / 900);
     t.counted = false;
+  }
+  function trafficActiveCount() {
+    if (game.state !== 'playing') return TRAFFIC_BASE;
+    return Math.min(TRAFFIC_POOL, TRAFFIC_BASE + Math.floor(game.runTime / 35));
   }
 
 
@@ -8940,33 +9405,54 @@ function initGame() {
         traffic.forEach(function (t, ti) {
           if (ti % names.length !== mi) return;
           var model = gltf.scene.clone(true);
-          var wheels = [], meshes = [];
+          var wheels = [], bodyMeshes = [], sharedMat = null;
           model.traverse(function (o) {
-            if (o.isMesh) {
-              o.castShadow = false; o.receiveShadow = false;
-              o.material = o.material.clone();
-              o.material.roughness = 0.42; o.material.metalness = 0.08;
-              t.refs.modelMat = o.material;
-              meshes.push(o);
-            }
             if (/^wheel/.test(o.name)) wheels.push(o);
           });
-          /* only the biggest mesh casts a shadow: one shadow draw
-             per traffic car instead of one per part */
-          var bigMesh = null, bigVol = -1;
-          meshes.forEach(function (o) {
-            o.geometry.computeBoundingBox();
-            var bb = o.geometry.boundingBox;
-            var vol = (bb.max.x - bb.min.x) * (bb.max.y - bb.min.y) * (bb.max.z - bb.min.z);
-            if (vol > bigVol) { bigVol = vol; bigMesh = o; }
+          function underWheel(o) {
+            for (var n = o; n; n = n.parent) if (/^wheel/.test(n.name)) return true;
+            return false;
+          }
+          model.traverse(function (o) {
+            if (!o.isMesh) return;
+            if (!sharedMat) {
+              sharedMat = o.material.clone();
+              sharedMat.roughness = 0.42; sharedMat.metalness = 0.08;
+            }
+            o.material = sharedMat;
+            o.castShadow = false; o.receiveShadow = false;
+            if (!underWheel(o)) bodyMeshes.push(o);
           });
-          if (bigMesh) bigMesh.castShadow = true;
+          t.refs.modelMat = sharedMat;
           var box = new THREE.Box3().setFromObject(model);
           var size = box.getSize(new THREE.Vector3());
           var sc = 4.45 / Math.max(0.001, size.z);
           model.scale.setScalar(sc);
           model.rotation.y = Math.PI; /* Kenney front is +z; traffic faces -z */
           model.position.y = -box.min.y * sc;
+          /* merge every non-wheel mesh into ONE draw call (wheels keep
+             spinning separately); geometry baked in model-local space */
+          if (THREE.BufferGeometryUtils && bodyMeshes.length > 1) {
+            model.updateMatrixWorld(true);
+            var inv = new THREE.Matrix4().copy(model.matrixWorld).invert();
+            var geos = bodyMeshes.map(function (o) {
+              var g = o.geometry.clone();
+              g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+              Object.keys(g.attributes).forEach(function (k) {
+                if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
+              });
+              return g.index ? g.toNonIndexed() : g;
+            });
+            var merged = THREE.BufferGeometryUtils.mergeGeometries(geos, false);
+            if (merged) {
+              bodyMeshes.forEach(function (o) { o.parent.remove(o); });
+              var bodyMesh = new THREE.Mesh(merged, sharedMat);
+              bodyMesh.castShadow = true; /* one shadow draw per car */
+              model.add(bodyMesh);
+            }
+          } else if (bodyMeshes.length) {
+            bodyMeshes[0].castShadow = true;
+          }
           var holder = new THREE.Group();
           holder.add(model);
           t.refs.group.children.slice().forEach(function (c) { t.refs.group.remove(c); }); /* procedural fallback fully out of the scene graph */
@@ -9096,7 +9582,7 @@ function initGame() {
        can never be upscaled into pixelation. */
     var budget = Math.sqrt(Q.eff.maxPixels / Math.max(1, w * h));
     var target = Math.max(window.devicePixelRatio || 1, 1.5);
-    return clamp(Math.min(target, Q.eff.dprCap, budget), SOFTWARE_GL ? 0.6 : 1.25, 2);
+    return clamp(Math.min(target, Q.eff.dprCap, budget), SOFTWARE_GL ? 0.6 : 1.15, 2);
   }
   function applyEnvDetail() {
     var env = Q.eff.env;
@@ -9104,6 +9590,7 @@ function initGame() {
     lastApplied.env = env;
     function fieldCount(field, fracs) {
       field.mesh.count = Math.max(1, Math.round(field.items.length * fracs[env]));
+      field._matricesReady = false;
       field.mesh.instanceMatrix.needsUpdate = true;
     }
     fieldCount(grassField, [0.4, 0.7, 1]);
@@ -9185,7 +9672,7 @@ function initGame() {
     }
     trimParticles();
     applyEnvDetail();
-    trafficLimit = traffic.length;
+    trafficLimit = TRAFFIC_BASE; /* update() raises it step by step */
     if (typeof markRenderDirty === 'function') markRenderDirty();
   }
 
@@ -9201,13 +9688,16 @@ function initGame() {
   }
   /* menus/game-over always render at full sharpness again */
   function restoreFullSharpness() {
-    if (PERF_LEVEL !== 0) { PERF_LEVEL = 0; applyQuality(true); }
-    adaptReset(performance.now(), 4000);
+    /* Menu / customize / game-over always render at full sharpness
+       (the car and portal are the showcase). Gameplay re-adapts
+       from there, shedding effects before resolution. */
+    if (PERF_LEVEL !== 0) { PERF_LEVEL = 0; applyQuality(); }
+    adaptReset(performance.now(), 2500);
   }
   function adaptSample(dtMs, now) {
     if (game.state !== 'playing' || now < ADAPT.graceUntil || dtMs > 400) return;
     ADAPT.samples.push(Math.min(dtMs, 250));
-    if (now - ADAPT.windowStart < 900 || ADAPT.samples.length < 15) return;
+    if (now - ADAPT.windowStart < 700 || ADAPT.samples.length < 12) return;
     var sorted = ADAPT.samples.slice().sort(function (a, b) { return a - b; });
     var sum = 0; for (var i = 0; i < sorted.length; i++) sum += sorted[i];
     ADAPT.lastAvgMs = sum / sorted.length;
@@ -9221,16 +9711,16 @@ function initGame() {
        good windows (avg <19.5ms, near 60Hz vsync) step back up.
        Even the lowest level keeps a >=1.5x pixel ratio, so the
        image stays sharp instead of parking at a pixelated scale. */
-    if (ADAPT.lastAvgMs > 25 && ADAPT.lastP95Ms > 32) {
+    if (ADAPT.lastAvgMs > 23 && ADAPT.lastP95Ms > 30) {
       ADAPT.badWindows++; ADAPT.goodWindows = 0;
-    } else if (ADAPT.lastAvgMs < 19.5 && ADAPT.lastP95Ms < 26) {
+    } else if (ADAPT.lastAvgMs < 18.5 && ADAPT.lastP95Ms < 24) {
       ADAPT.goodWindows++; ADAPT.badWindows = 0;
     } else { ADAPT.badWindows = 0; ADAPT.goodWindows = 0; }
-    if (ADAPT.badWindows >= 2 && PERF_LEVEL < 3 && now - ADAPT.lastChange > 2500) {
+    if (ADAPT.badWindows >= 2 && PERF_LEVEL < 3 && now - ADAPT.lastChange > 1800) {
       PERF_LEVEL++;
       ADAPT.lastChange = now;
       applyQuality(true); adaptReset(now, 2500);
-    } else if (ADAPT.goodWindows >= 2 && PERF_LEVEL > 0 && now - ADAPT.lastChange > 1200) {
+    } else if (ADAPT.goodWindows >= 3 && PERF_LEVEL > 0 && now - ADAPT.lastChange > 2500) {
       PERF_LEVEL--;
       ADAPT.lastChange = now;
       applyQuality(true); adaptReset(now, 1500);
@@ -9298,7 +9788,7 @@ function initGame() {
   var input = { left: false, right: false, gas: false, brake: false, nitro: false, analog: 0 };
   var bestScore = 0; /* session best (no storage on a static page) */
   var CHAOS = null, MOD = null; /* Chaos Engine state, built below */
-  var driveMode = 'chaos'; /* 'chaos' = Chaos Clock runs, 'cruise' = free drive */
+  var driveMode = 'chaos'; /* v12: Chaos Drive is the only mode */
   var el = {};
   ['score', 'dist', 'coins', 'hearts', 'nitroFill', 'popup', 'crashFlash',
    'startOverlay', 'pauseOverlay', 'overOverlay', 'helpOverlay', 'fScore', 'fDist', 'fCoins', 'fTop', 'overMsg']
@@ -9322,7 +9812,7 @@ function initGame() {
     game.speed = 0; game.x = 0; game.steer = 0; game.distance = 0; game.score = 0;
     game.coins = 0; game.nearMiss = 0; game.health = 3; game.nitro = 60;
     game.invuln = 0; game.shake = 0; game.topSpeed = 0; game.runTime = 0;
-    traffic.forEach(function (t, i) { t.z = -60 - i * 40; t.lane = i % 5; t.x = LANES[t.lane]; t.speed = rand(52, 82); t.counted = false; });
+    traffic.forEach(function (t, i) { t.z = -48 - i * 27; t.lane = i % 5; t.x = LANES[t.lane]; t.speed = rand(50, 82); t.counted = false; t.refs.group.visible = i < TRAFFIC_BASE; t.refs.blob.visible = i < TRAFFIC_BASE; });
     coins.forEach(function (c) { c.active = false; c.mesh.visible = false; });
     coinTimer = 5;
     renderHearts();
@@ -9331,6 +9821,7 @@ function initGame() {
   function clearInput() {
     input.left = input.right = input.gas = input.brake = input.nitro = false;
     input.analog = 0;
+    if (typeof swipeNitroUntil !== 'undefined') { swipeNitroUntil = 0; swipeBrakeUntil = 0; }
     if (typeof heldPointers !== 'undefined' && heldPointers) {
       heldPointers = {};
       ['left', 'right', 'gas', 'brake', 'nitro'].forEach(function (a) {
@@ -9360,9 +9851,11 @@ function initGame() {
     el.overOverlay.classList.add('hidden');
     el.pauseOverlay.classList.add('hidden');
     el.helpOverlay.classList.add('hidden');
-    adaptReset(now, 4000);
+    adaptReset(now, 2500);
     kickLoop();
-    popup('Go!');
+    popup(isMobile
+      ? (TILT.enabled ? 'Tilt to steer · swipe up = nitro' : 'Drag to steer · swipe up = nitro')
+      : 'A/D steer · Shift nitro · C chaos');
     beep(523, 0.14, 'triangle', 0.18); beep(784, 0.2, 'triangle', 0.18, 0.13);
   }
   function pauseGame(on) {
@@ -9397,6 +9890,7 @@ function initGame() {
     el.overOverlay.classList.add('hidden');
     el.helpOverlay.classList.add('hidden');
     hideAllPanels(); garageOpen = false;
+    portalT = 0; /* car rolls out of the portal again */
     el.startOverlay.classList.remove('hidden');
     syncGarageBackdrop();
     restoreFullSharpness();
@@ -9418,9 +9912,8 @@ function initGame() {
   }
   function syncSoundUI() {
     var label = 'Sound: ' + (audio.muted ? 'Off' : 'On');
-    document.getElementById('menuSoundBtn').classList.toggle('muted', audio.muted);
-    document.getElementById('settingsSoundBtn').textContent = label;
-    document.getElementById('soundBtn').style.opacity = audio.muted ? 0.45 : 1;
+    var ssb = document.getElementById('settingsSoundBtn');
+    if (ssb) ssb.textContent = label;
   }
   function setAudioIdle() {
     if (!audio.ctx || !audio.engineGain) return;
@@ -9449,8 +9942,8 @@ function initGame() {
     document.getElementById('bestChip').hidden = bestScore <= 0;
     document.getElementById('bestScoreVal').textContent = fa(bestScore);
     el.overMsg.textContent = game.distance > 2500
-      ? 'What a run! The Peykan is proud of you'
-      : 'The Peykan is tired, but the road is still calling';
+      ? 'What a run! The portal bows to you'
+      : 'The portal is still open. One more run?';
     el.startOverlay.classList.add('hidden');
     el.pauseOverlay.classList.add('hidden');
     el.helpOverlay.classList.add('hidden');
@@ -9461,7 +9954,50 @@ function initGame() {
     noiseBurst(0.7, 300, 0.4);
     beep(196, 0.5, 'triangle', 0.2, 0.1);
   }
-  document.getElementById('startBtn').addEventListener('click', function () { startGame(true); });
+  /* every panel button carries a description that appears when the
+     button is selected (orange); unselected buttons stay black */
+  var BTN_DESCS = {
+    libraryBtn3: 'Browse and unleash all 2392 chaos events.',
+    missionsBtn3: 'Session missions, rank emblem and honor rewards.',
+    settingsSoundBtn: 'Turn engine, wind and chaos sounds on or off.',
+    howBtn: 'Tilt, swipe, keyboard and the Chaos Clock explained.',
+    landscapeBtn4: 'Fill the whole screen in landscape.',
+    settingsBackBtn: 'Back to the main menu.',
+    backBtn: 'Back to the menu.',
+    resumeBtn: 'Keep driving — the clock resumes with you.',
+    garageBtn2: 'Paint, rims, glow and kit with live preview.',
+    moreBtn2: 'Chaos Library, missions and settings.',
+    restartBtn1: 'Start a fresh run from zero.',
+    mainMenuBtn: 'Leave the run and return to the portal menu.',
+    againBtn: 'Straight back into the chaos.',
+    mainMenuBtn2: 'Return to the portal menu.',
+    garageBackBtn: 'Keep this style and go back.',
+    missionsBackBtn: 'Back to More.',
+    libraryBackBtn: 'Back to More.'
+  };
+  Object.keys(BTN_DESCS).forEach(function (id) {
+    var b = document.getElementById(id);
+    if (!b || b.querySelector('.btn-desc')) return;
+    var d = document.createElement('span');
+    d.className = 'btn-desc'; d.textContent = BTN_DESCS[id];
+    b.appendChild(d);
+  });
+  document.querySelectorAll('.menu-btn').forEach(function (b) {
+    function select() {
+      var nav = b.closest('nav, .menu-list, .library-foot') || b.parentElement;
+      if (nav) nav.querySelectorAll('.menu-btn').forEach(function (o) {
+        o.classList.toggle('is-selected', o === b);
+      });
+    }
+    b.addEventListener('pointerenter', select);
+    b.addEventListener('focus', select);
+    b.addEventListener('touchstart', select, { passive: true });
+    b.addEventListener('click', select);
+  });
+  document.getElementById('startBtn').addEventListener('click', function () {
+    if (isMobile && !TILT.enabled && !TILT.denied) enableTilt();
+    startGame(true);
+  });
   document.getElementById('againBtn').addEventListener('click', function () { startGame(false); });
   document.getElementById('resumeBtn').addEventListener('click', function () { pauseGame(false); });
   document.getElementById('restartBtn1').addEventListener('click', function () { startGame(false); });
@@ -9474,19 +10010,29 @@ function initGame() {
   document.getElementById('moreBtn2').addEventListener('click', function () { openPanel('settingsOverlay', 'pause'); });
   document.getElementById('settingsBackBtn').addEventListener('click', function () { closePanel('settingsOverlay'); }); /* overlayReturn was set by openPanel */
   document.getElementById('settingsSoundBtn').addEventListener('click', toggleSound);
-  function selectMode(mode) {
-    driveMode = mode;
-    document.getElementById('rowChaos').classList.toggle('selected', mode === 'chaos');
-    document.getElementById('rowCruise').classList.toggle('selected', mode === 'cruise');
-    document.getElementById('rowChaos').setAttribute('aria-pressed', mode === 'chaos' ? 'true' : 'false');
-    document.getElementById('rowCruise').setAttribute('aria-pressed', mode === 'cruise' ? 'true' : 'false');
-    beep(mode === 'chaos' ? 880 : 659, 0.09, 'triangle', 0.12);
+  /* menu row selection: selected row turns orange and reveals its
+     description; focus/hover/touchstart select before the click acts */
+  function selectMenuRow(row) {
+    document.querySelectorAll('.reel-row').forEach(function (r) {
+      var on = r === row;
+      r.classList.toggle('selected', on);
+      r.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
-  document.getElementById('rowChaos').addEventListener('click', function () { initAudio(); selectMode('chaos'); });
-  document.getElementById('rowCruise').addEventListener('click', function () { initAudio(); selectMode('cruise'); });
+  document.querySelectorAll('.reel-row').forEach(function (row) {
+    row.addEventListener('pointerenter', function () { selectMenuRow(row); });
+    row.addEventListener('focus', function () { selectMenuRow(row); });
+    row.addEventListener('touchstart', function () { selectMenuRow(row); }, { passive: true });
+  });
+  document.getElementById('rowChaos').addEventListener('click', function () {
+    initAudio(); selectMenuRow(this); beep(880, 0.09, 'triangle', 0.12);
+    popup('Chaos Drive — tap DRIVE when ready');
+  });
+  document.getElementById('chaosBtn').addEventListener('click', function () {
+    initAudio();
+    if (game.state === 'playing' && CHAOS && CHAOS.phase === 'drive') chaosOpenClock();
+  });
   document.getElementById('backBtn').addEventListener('click', closeHelp);
-  document.getElementById('soundBtn').addEventListener('click', toggleSound);
-  document.getElementById('menuSoundBtn').addEventListener('click', toggleSound);
   /* ---------- fullscreen landscape ----------
      First choice: real fullscreen + orientation lock. If the browser or
      the host frame refuses either (common in in-app webviews, and when
@@ -9501,7 +10047,8 @@ function initGame() {
     document.querySelectorAll('.fs-label').forEach(function (n) {
       n.textContent = on ? 'Exit fullscreen' : 'Fullscreen';
     });
-    document.getElementById('orientBtn').setAttribute('aria-label', on ? 'Exit fullscreen' : 'Fullscreen');
+    var ob = document.getElementById('orientBtn');
+    if (ob) ob.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Fullscreen');
   }
   /* LANDSCAPE ONLY: a portrait viewport gets the stage rotated 90
      degrees automatically — there is no portrait mode to fall back to */
@@ -9564,9 +10111,9 @@ function initGame() {
       popup(fsElement() ? 'Fullscreen is on' : 'Landscape is on — fullscreen was blocked here');
     }, 650);
   }
-  document.getElementById('orientBtn').addEventListener('click', goLandscape);
-  ['landscapeBtn', 'landscapeBtn3', 'landscapeBtn4'].forEach(function (id) {
-    document.getElementById(id).addEventListener('click', goLandscape);
+  ['landscapeBtn4'].forEach(function (id) {
+    var n = document.getElementById(id);
+    if (n) n.addEventListener('click', goLandscape);
   });
   /* multi-touch controller: each finger tracked separately, so steering +
      gas + nitro can be held at the same time; window-level cleanup means a
@@ -9625,21 +10172,147 @@ function initGame() {
   });
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 
-  /* drag anywhere on the road to steer (backup / alternative to buttons) */
-  var dragId = null, dragStartX = 0;
+  /* ---- v12 controls: tilt steering, swipe nitro/brake, drag backup ----
+     Mobile has NO driving buttons: tilt the phone to steer, swipe up
+     for nitro (NFS-mobile style), swipe down to brake, drag sideways
+     as the fallback when tilt is denied/unavailable. The car
+     auto-accelerates with the flow of the run. Desktop: keyboard. */
+  var TILT = { enabled: false, denied: false, neutral: null, raw: 0,
+    value: 0, lastAt: 0, seen: false };
+  var swipeNitroUntil = 0, swipeBrakeUntil = 0;
+  function tiltAxisValue(e) {
+    if (e.beta === null || e.gamma === null) return null;
+    var angle = 0;
+    if (screen.orientation && typeof screen.orientation.angle === 'number') {
+      angle = screen.orientation.angle;
+    } else if (typeof window.orientation === 'number') angle = window.orientation;
+    /* landscape: steering rotation shows up in beta; portrait in gamma.
+       Rotated-stage (fake landscape) keeps the portrait axis. */
+    if (document.body.classList.contains('fake-landscape')) return e.gamma;
+    if (angle === 90) return e.beta;
+    if (angle === -90 || angle === 270) return -e.beta;
+    if (window.innerWidth > window.innerHeight) return e.beta;
+    return e.gamma;
+  }
+  function onDeviceOrientation(e) {
+    var v = tiltAxisValue(e);
+    if (v === null || !isFinite(v)) return;
+    TILT.seen = true;
+    TILT.raw = v;
+    TILT.lastAt = performance.now();
+    if (TILT.neutral === null) TILT.neutral = v; /* calibrate on first sample */
+  }
+  function syncTiltUI() {
+    var label = document.getElementById('tiltBtnLabel');
+    var sub = document.getElementById('tiltBtnSub');
+    var btn = document.getElementById('tiltBtn');
+    if (!label || !btn) return;
+    if (!IS_TOUCH) {
+      label.textContent = 'Keyboard Controls';
+      sub.textContent = 'A/D steer · Shift nitro · C chaos';
+      var desc = btn.querySelector('.rr-desc');
+      if (desc) desc.textContent = 'Arrows or WASD drive, Shift/Space fires nitro, P pauses.';
+      btn.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    if (TILT.enabled) {
+      label.textContent = 'Tilt Steering: On';
+      sub.textContent = 'tap to recalibrate centre';
+      btn.setAttribute('aria-pressed', 'true');
+    } else if (TILT.denied) {
+      label.textContent = 'Drag Steering';
+      sub.textContent = 'tilt unavailable · drag + swipe up';
+      btn.setAttribute('aria-pressed', 'false');
+    } else {
+      label.textContent = 'Enable Tilt Steering';
+      sub.textContent = 'tilt phone · swipe up = nitro';
+      btn.setAttribute('aria-pressed', 'false');
+    }
+  }
+  function enableTilt() {
+    initAudio();
+    if (TILT.enabled) { /* tap again = recalibrate neutral pose */
+      TILT.neutral = TILT.seen ? TILT.raw : null;
+      popup('Tilt centre recalibrated');
+      beep(880, 0.09, 'triangle', 0.12);
+      return;
+    }
+    function granted() {
+      window.addEventListener('deviceorientation', onDeviceOrientation);
+      TILT.enabled = true; TILT.denied = false; TILT.neutral = null;
+      syncTiltUI();
+      popup('Tilt steering on — hold steady to calibrate');
+      beep(880, 0.1, 'triangle', 0.14); beep(1174, 0.14, 'triangle', 0.12, 0.09);
+    }
+    function denied() {
+      TILT.enabled = false; TILT.denied = true;
+      syncTiltUI();
+      popup('Tilt unavailable — drag to steer, swipe up for nitro');
+    }
+    if (typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission().then(function (r) {
+        if (r === 'granted') granted(); else denied();
+      }).catch(denied);
+    } else if ('DeviceOrientationEvent' in window) {
+      granted();
+      /* desktop browsers expose the event but never fire it: if no
+         sample arrives, honestly fall back to drag steering */
+      setTimeout(function () {
+        if (TILT.enabled && !TILT.seen) denied();
+      }, 1600);
+    } else denied();
+  }
+  document.getElementById('tiltBtn').addEventListener('click', function () {
+    if (!IS_TOUCH) { initAudio(); openHelp('main'); return; }
+    enableTilt();
+  });
+  syncTiltUI();
+  function tiltSteerValue() {
+    if (!TILT.enabled || TILT.neutral === null) return null;
+    if (performance.now() - TILT.lastAt > 600) return null; /* stale sensor */
+    var d = TILT.raw - TILT.neutral;
+    if (d > 180) d -= 360; else if (d < -180) d += 360;
+    var dead = 2.5, full = 22;
+    var mag = clamp((Math.abs(d) - dead) / (full - dead), 0, 1);
+    var target = (d < 0 ? -mag : mag);
+    TILT.value = lerp(TILT.value, target, 0.35); /* smoothing */
+    return TILT.value;
+  }
+
+  /* drag sideways = backup steering; swipe up = nitro; down = brake */
+  var dragId = null, dragStartX = 0, dragStartY = 0, dragStartAt = 0, dragSwiped = false;
   function dragCoord(e) {
-    /* in rotated-stage landscape the game's left/right runs along the
-       phone's physical up/down */
     return document.body.classList.contains('fake-landscape') ? e.clientY : e.clientX;
+  }
+  function dragCoordY(e) {
+    /* game up/down: in rotated stage it runs along physical left/right */
+    return document.body.classList.contains('fake-landscape') ? -e.clientX : e.clientY;
   }
   container.addEventListener('pointerdown', function (e) {
     initAudio();
     if (game.state !== 'playing' || dragId !== null) return;
-    dragId = e.pointerId; dragStartX = dragCoord(e);
+    dragId = e.pointerId;
+    dragStartX = dragCoord(e); dragStartY = dragCoordY(e);
+    dragStartAt = performance.now(); dragSwiped = false;
   });
   window.addEventListener('pointermove', function (e) {
     if (dragId === null || e.pointerId !== dragId) return;
-    input.analog = clamp((dragCoord(e) - dragStartX) / 65, -1, 1);
+    var dx = dragCoord(e) - dragStartX;
+    var dy = dragCoordY(e) - dragStartY;
+    input.analog = clamp(dx / 65, -1, 1);
+    if (!dragSwiped && performance.now() - dragStartAt < 600) {
+      if (dy < -52 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+        dragSwiped = true;
+        swipeNitroUntil = performance.now() + 1700;
+        popup('NITRO!');
+        if (navigator.vibrate) { try { navigator.vibrate(18); } catch (err) {} }
+      } else if (dy > 52 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+        dragSwiped = true;
+        swipeBrakeUntil = performance.now() + 950;
+        popup('Brake');
+      }
+    }
   });
   function endDrag(e) {
     if (dragId === null || (e && e.pointerId !== dragId)) return;
@@ -9663,10 +10336,7 @@ function initGame() {
       else if (CHAOS.phase === 'announce' && e.code === 'Enter') { e.preventDefault(); chaosCloseClock(); }
       return; /* typing a wish never drives the car */
     }
-    if (e.code === 'KeyC' && game.state === 'playing' && driveMode === 'cruise') {
-      popup('Cruise mode — no Chaos Clock');
-    }
-    else if (e.code === 'KeyC' && game.state === 'playing' && CHAOS && CHAOS.phase === 'drive') {
+    if (e.code === 'KeyC' && game.state === 'playing' && CHAOS && CHAOS.phase === 'drive') {
       chaosOpenClock(); /* open the Chaos Clock early (testing / impatience) */
       return;
     }
@@ -9809,6 +10479,7 @@ function initGame() {
   var camX = 0, fovCur = 64, readyOffset = 0, hudTick = 0, nitroEmitAcc = 0;
   /* hoisted out of update(): no per-frame closure for the 9 prop fields */
   function moveField(field, placer, squash, dzW) {
+    if (dzW <= 0.0001 && field._matricesReady) return;
     var drawn = field.mesh.count, items = field.items;
     for (var idx = 0; idx < items.length; idx++) {
       var it = items[idx];
@@ -9821,6 +10492,7 @@ function initGame() {
       dummy.updateMatrix();
       field.mesh.setMatrixAt(idx, dummy.matrix);
     }
+    field._matricesReady = true;
     if (dzW > 0.0001) field.mesh.instanceMatrix.needsUpdate = true;
   }
   function update(dt) {
@@ -9829,7 +10501,7 @@ function initGame() {
     var playing = game.state === 'playing';
     if (playing) game.runTime += dt;
     if (BENCH_MODE && playing) {
-      input.gas = true;
+      input.gas = false; /* auto-accelerate carries the bench */
       input.analog = Math.sin(game.time * 0.45) * 0.75;
       input.nitro = game.nitro > 55;
       game.health = 3;
@@ -9837,14 +10509,18 @@ function initGame() {
     }
     var targetSpeed = 0;
     game.nitroOn = false;
+    var nowMs = performance.now();
+    var swipeNitro = nowMs < swipeNitroUntil;
+    var swipeBrake = nowMs < swipeBrakeUntil;
     var gasIn = MOD.reversePedals ? input.brake : input.gas;
-    var brakeIn = MOD.reversePedals ? input.gas : input.brake;
+    var brakeIn = (MOD.reversePedals ? input.gas : input.brake) || swipeBrake;
     if (playing) {
-      targetSpeed = 112 * MOD.speedMul;
+      /* the car drives itself, faster as the run (and traffic) builds */
+      targetSpeed = (124 + Math.min(34, game.runTime * 0.35)) * MOD.speedMul;
       if (gasIn) targetSpeed = 178 * MOD.speedMul;
       if (brakeIn) targetSpeed = 42 / Math.max(0.3, MOD.brakeMul);
       if (MOD.speedOsc) targetSpeed *= 1 + Math.sin(game.time * 1.25) * MOD.speedOsc;
-      var nitroWant = (input.nitro || (MOD.nitroAuto && Math.sin(game.time * 0.9) > 0.25)) && !MOD.nitroDrain;
+      var nitroWant = (input.nitro || swipeNitro || (MOD.nitroAuto && Math.sin(game.time * 0.9) > 0.25)) && !MOD.nitroDrain;
       if (nitroWant && game.nitro > 1 && !brakeIn) {
         game.nitroOn = true;
         targetSpeed = 228 * Math.max(1, MOD.speedMul);
@@ -9861,7 +10537,7 @@ function initGame() {
       game.score += game.speed / 3.6 * dt * (1 + game.speed / 160) * MOD.scoreMul;
       if (game.invuln > 0) game.invuln -= dt;
     } else if (game.state === 'ready') {
-      game.speed = lerp(game.speed, 0, dt * 0.8); /* parked hero car in the garage menu */
+      game.speed = lerp(game.speed, 0, dt * 0.8); /* parked hero car in front of the portal */
     } else if (game.state === 'over') {
       game.speed = lerp(game.speed, 0, dt * 1.4);
     }
@@ -9869,7 +10545,11 @@ function initGame() {
     var speedF = clamp(game.speed / 200, 0, 1.15);
 
     /* steering */
-    var steerTarget = !playing ? 0 : (Math.abs(input.analog) > 0.04 ? input.analog : ((input.right ? 1 : 0) - (input.left ? 1 : 0)));
+    var tiltVal = playing ? tiltSteerValue() : null;
+    var steerTarget = !playing ? 0
+      : (tiltVal !== null && Math.abs(input.analog) <= 0.04 ? tiltVal
+        : (Math.abs(input.analog) > 0.04 ? input.analog
+          : ((input.right ? 1 : 0) - (input.left ? 1 : 0))));
     if (MOD.steerInvert) steerTarget = -steerTarget;
     if (CHAOS.spinT > 0) { CHAOS.spinT -= dt; steerTarget = Math.sin(game.time * 9) * 1.4; }
     var gripEff = MOD.gripMul * (MOD.gripOsc ? Math.max(0.12, 1 + Math.sin(game.time * 1.7) * MOD.gripOsc) : 1);
@@ -9912,6 +10592,7 @@ function initGame() {
       f.scale.set(1, stretch, 1);
     });
     nitroLight.intensity = flameOuter.userData.uniforms.uPower.value * (26 + Math.sin(game.time * 47) * 7);
+    nitroLight.visible = flameOuter.userData.uniforms.uPower.value > 0.03;
     if (game.nitroOn && playing) {
       nitroEmitAcc += dt * 170;
       var emitN = Math.min(6, Math.floor(nitroEmitAcc));
@@ -9982,9 +10663,22 @@ function initGame() {
       b.spr.scale.y = 1.7 * (0.45 + 0.55 * Math.abs(Math.sin(game.time * 7 + b.phase)));
     });
 
-    /* traffic */
+    /* traffic: active count ramps up step by step with run time */
+    var trafficWanted = trafficActiveCount();
+    if (trafficWanted !== trafficLimit) {
+      var grew = trafficWanted > trafficLimit;
+      trafficLimit = trafficWanted;
+      if (grew && playing) popup('Traffic is getting heavier');
+      traffic.forEach(function (t, i) {
+        if (i < trafficLimit && !t.refs.group.visible &&
+            MOD.trafficMode !== 'none' && MOD.trafficMode !== 'invisible') {
+          spawnTraffic(t, rand(-315, -285) - (i - TRAFFIC_BASE) * 16);
+          t.refs.group.visible = true; t.refs.blob.visible = true;
+        }
+      });
+    }
     traffic.forEach(function (t, tIdx) {
-      if (tIdx >= trafficLimit) { t.refs.group.visible = false; return; }
+      if (tIdx >= trafficLimit) { t.refs.group.visible = false; t.refs.blob.visible = false; return; }
       var prevZ = t.z;
       var tSpeed = t.speed * MOD.trafficMul * (MOD.trafficMode === 'frozen' ? 0 : 1);
       var rel;
@@ -10019,8 +10713,8 @@ function initGame() {
       t.refs.group.scale.setScalar(CHAOS.trafficScaleCur);
       t.refs.wheels.forEach(function (w) { w.rotation.x -= t.speed / 3.6 * dt / 0.345; });
       if (t.refs.modelWheels) t.refs.modelWheels.forEach(function (w) { w.rotation.x -= t.speed / 3.6 * dt / 0.5; });
-      if (t.z > 17) spawnTraffic(t, MOD.trafficMode === 'heavy' ? rand(-238, -208) : rand(-355, -335));
-      else if (t.z < -380) spawnTraffic(t, rand(-355, -335));
+      if (t.z > 17) spawnTraffic(t, MOD.trafficMode === 'heavy' ? rand(-232, -205) : rand(-302, -272));
+      else if (t.z < -330) spawnTraffic(t, rand(-302, -272));
       if (playing) {
         var dx = Math.abs(t.x - game.x);
         if (!t.counted && prevZ < 1.2 && t.z >= 1.2) {
@@ -10120,6 +10814,7 @@ function initGame() {
       audio.windFilter.frequency.setTargetAtTime(500 + game.speed * 5, audio.ctx.currentTime, 0.1);
     }
     chaosUpdate(dt);
+    menuPortalUpdate(dt);
     hudTick++; if (playing && hudTick % 4 === 0) updateHUD();
   }
 
@@ -10134,7 +10829,10 @@ function initGame() {
      mirror image is invisible in a puddle, their draw calls are not */
   var reflHideLists = [
     hideForReflection.concat([grassField.mesh, coneField.mesh, catField.mesh,
-      bushField.mesh, treeField.mesh, postField.mesh, reflectorField.mesh, powerField.mesh]),
+      bushField.mesh, treeField.mesh, postField.mesh, reflectorField.mesh, powerField.mesh],
+      traffic.map(function (t) { return t.refs.group; }),
+      traffic.map(function (t) { return t.refs.blob; }),
+      coins.map(function (c) { return c.mesh; })),
     hideForReflection.concat([grassField.mesh, coneField.mesh, catField.mesh]),
     hideForReflection
   ];
@@ -10204,7 +10902,7 @@ function initGame() {
   function perfSnapshot() {
     var st = frameStats();
     return {
-      game: 'Blue Peykan — Sunset Drive',
+      game: 'CHAOS RACING',
       state: game.state,
       graphics: 'highest', perfLevel: PERF_LEVEL, gpu: GL_CAPS.renderer || '(masked)', webgl2: GL_CAPS.webgl2,
       canvasCss: [lastApplied.w, lastApplied.h], pixelRatio: Math.round(lastApplied.pr * 100) / 100,
@@ -10234,7 +10932,7 @@ function initGame() {
     lastPerfUpdate = now;
     var s = perfSnapshot();
     perfEl.textContent =
-      'BLUE PEYKAN PERF  ' + s.state + '\n' +
+      'CHAOS RACING PERF  ' + s.state + '\n' +
       'fps ' + (s.fps == null ? '-' : s.fps) + '  frame ' + (s.frameMsAvg == null ? '-' : s.frameMsAvg) + 'ms  p95 ' + (s.frameMsP95 == null ? '-' : s.frameMsP95) + 'ms  1%low ' + (s.onePercentLowFps == null ? '-' : s.onePercentLowFps) + '\n' +
       'graphics highest  dpr ' + s.pixelRatio + '  msaa ' + s.msaa + '\n' +
       'draws ' + s.drawCalls + '  tris ' + Math.round(s.triangles / 1000) + 'k  cpu ' + s.cpuRenderMs + 'ms\n' +
@@ -10251,12 +10949,13 @@ function initGame() {
     lastPerfUpdate = 0;
     updatePerfOverlay(performance.now());
   }
-  window.__PEYKAN__ = {
+  window.__CHAOS_RACING__ = {
     snapshot: perfSnapshot,
     togglePerf: togglePerf
   };
+  window.__PEYKAN__ = window.__CHAOS_RACING__; /* legacy test alias */
 
-  /* ================= BLUE PEYKAN — CHAOS ENGINE =================
+  /* ================= CHAOS RACING — CHAOS ENGINE =================
      Every 30 seconds of driving, the world freezes and the Chaos Clock
      gives the player 10 real seconds to type any wish in English,
      Persian or Finglish. A fully local interpreter (normalization,
@@ -10533,7 +11232,7 @@ function initGame() {
         sunGlow: [0.7,0.75,0.85], sunColor: 0xcdd8e8, sunInt: ENV_BASE.sunInt * 0.5, sunScale: 80, sunOpacity: 0.4,
         hemiSky: 0x8fa3bd, hemiGround: 0x4a4a52, hemiInt: ENV_BASE.hemiInt * 1.1, reflMul: 1.45,
         roadTint: 0xb9c4d2, terrainTint: 0x9aa08e, mountainTint: 0x9aa4b2, cloudTint: 0x8d99ab, lampInt: 3.6, beamOpacity: 0.06 } });
-  EV('thunderstorm','env','unusual',3,'env','sky','THUNDERSTORM','Lightning over the Peykan',
+  EV('thunderstorm','env','unusual',3,'env','sky','THUNDERSTORM','Lightning over the car',
     '*thunder *thunderstorm *lightning *storm *raado *bargh رعد *رعدوبرق صاعقه آذرخش *طوفان',
     ['thunder and lightning','رعد و برق','raad o bargh'],
     { weather: ['rain', 1.25], fx: ['lightning'], mods: { gripMul: 0.8 },
@@ -10650,7 +11349,7 @@ function initGame() {
         sunGlow: [0.9,0.7,0.8], sunColor: 0xc9b8e8, sunInt: ENV_BASE.sunInt * 0.3, sunScale: 95, sunOpacity: 0.5, star: 2.4,
         hemiSky: 0x4a5278, hemiGround: 0x24222e, hemiInt: ENV_BASE.hemiInt * 0.7, bloomMul: 1.5,
         roadTint: 0x8d94ad, terrainTint: 0x6e7286, mountainTint: 0x5d6278, lampInt: 4.6, beamOpacity: 0.09, cloudTint: 0x3d4462 } });
-  EV('aurora','env','rare',2,'env','sky','AURORA SKY','Northern lights over the Peykan',
+  EV('aurora','env','rare',2,'env','sky','AURORA SKY','Northern lights over the car',
     '*aurora *shafaq *شفق *شفققطبی',
     ['northern lights','aurora borealis','شفق قطبی'],
     { fx: ['aurora'],
@@ -10665,7 +11364,7 @@ function initGame() {
       env: { fog: 0xc2a8b8, horizon: [1,0.74,0.6], mid: [0.78,0.6,0.82], zenith: [0.36,0.5,0.85], star: 0.15,
         sunInt: ENV_BASE.sunInt * 1.05, exposureMul: 1.05, bloomMul: 1.25, cloudTint: 0xf2d4e2 } });
   /* ----- vehicle ----- */
-  EV('fly','vehicle','common',2,'gravity','car','FLIGHT MODE ACTIVATED','Your Peykan has wings now',
+  EV('fly','vehicle','common',2,'gravity','car','FLIGHT MODE ACTIVATED','Your car has wings now',
     '*fly *flying *flight *airplane *plane *wings *parvaz *paridan *پرواز *پروازکنه *بال *هواپیما پریدن',
     ['make the car fly','make my car fly','let my peykan fly','fly like an airplane','escape gravity','travel through the sky','go to the sky',
      'ماشین پرواز کنه','ماشینه پرواز کنه','ماشینم پرواز کنه','ماشینا برن هوا','بره هوا','mashinam parvaz kone','mashin parvaz kone','bere hava'],
@@ -10683,19 +11382,19 @@ function initGame() {
     '*reversegravity *upsidedowngravity',
     ['reverse gravity','gravity reversed','flip gravity','جاذبه برعکس','jazebeye baraks'],
     { mods: { flyH: 7.6, carRoll: Math.PI, steerInvert: true }, fx: ['wings'] });
-  EV('invisibleCar','vehicle','unusual',1,'visibility','car','INVISIBLE PEYKAN','Only your shadow remains',
+  EV('invisibleCar','vehicle','unusual',1,'visibility','car','INVISIBLE CAR','Only your shadow remains',
     '*invisible *namari *gheib *نامرئی *غیب *ناپدید',
     ['make my car invisible','invisible car','car disappear','ماشینم نامرئی بشه','ماشین غیب بشه','mashinam namari beshe'],
     { mods: { carInvisible: true, scoreMul: 1.4 } });
-  EV('ghostCar','vehicle','unusual',1,'visibility','car','GHOST PEYKAN','Half here, half in another world',
+  EV('ghostCar','vehicle','unusual',1,'visibility','car','GHOST CAR','Half here, half in another world',
     '*ghost *spirit *transparent *rooh *روح *شفاف *شبح',
     ['ghost car','transparent car','ماشین روحی','mashine roohi'],
     { mods: { carGhost: true, invincible: true } });
-  EV('giantCar','vehicle','common',1,'size','car','GIANT PEYKAN','Twice the car, twice the legend',
+  EV('giantCar','vehicle','common',1,'size','car','GIANT CAR','Twice the car, twice the legend',
     '*giant *gigantic *huge *bozorg *gonde *بزرگ *گنده *عظیم *خیلیبزرگ',
     ['make the car gigantic','giant car','huge car','ماشین بزرگ بشه','ماشین گنده بشه','mashin bozorg beshe','mashin gonde beshe'],
     { mods: { carScale: 1.9, steerMul: 0.86, scoreMul: 1.3 } });
-  EV('miniCar','vehicle','common',1,'size','car','MINI PEYKAN','Small car, big dreams',
+  EV('miniCar','vehicle','common',1,'size','car','MINI CAR','Small car, big dreams',
     '*mini *tiny *small *shrink *koochak *koochik *کوچک *کوچیک *ریز',
     ['mini car','tiny car','shrink the car','ماشین کوچیک بشه','mashin koochik beshe'],
     { mods: { carScale: 0.55, steerMul: 1.28, scoreMul: 1.5 } });
@@ -10719,27 +11418,27 @@ function initGame() {
     '*jump *jumping *leap *paresh پرش *بپره *جهش',
     ['super jump','car jump','jump over cars','ماشین بپره','mashin bepare'],
     { mods: { jumpPower: 10.5, gravMul: 0.85 } });
-  EV('bouncy','vehicle','unusual',1,'gravity','car','BOUNCY SUSPENSION','The Peykan cannot sit still',
+  EV('bouncy','vehicle','unusual',1,'gravity','car','BOUNCY SUSPENSION','The car cannot sit still',
     '*bouncy *bounce *springy *fanari فنری *بپر بپر',
     ['bouncy car','bounce around','ماشین فنری'],
     { mods: { bounceAmp: 0.42, bounceFreq: 2.3 } });
-  EV('invincible','vehicle','unusual',1,'armor','car','INVINCIBLE','Nothing can stop this Peykan',
+  EV('invincible','vehicle','unusual',1,'armor','car','INVINCIBLE','Nothing can stop this car',
     '*invincible *immortal *unkillable *rooyintan *رویینتن *نامیرا *ضدضربه',
     ['make me invincible','cannot crash','no damage','آسیب نبینم','asib nabinam'],
     { mods: { invincible: true, paintGlow: 0.55 } });
-  EV('rainbowCar','vehicle','common',1,'paint','car','RAINBOW PEYKAN','Every color, all at once',
+  EV('rainbowCar','vehicle','common',1,'paint','car','RAINBOW CAR','Every color, all at once',
     '*rainbowcar *colorful *rangarang *رنگارنگ *هفترنگ',
     ['rainbow car','colorful car','ماشین رنگارنگ','ماشین هفت رنگ','mashine rangarang'],
     { mods: { paintCycle: true } });
-  EV('colorCar','vehicle','common',1,'paint','car','NEW PAINT','A fresh coat for the Peykan',
+  EV('colorCar','vehicle','common',1,'paint','car','NEW PAINT','A fresh coat for the car',
     '*paint *color *colour *rang *رنگ *رنگش',
     ['change color','change the color','paint the car','رنگ ماشین عوض بشه','range mashin avaz beshe'],
     { mods: { paintColor: 0xff2e88 }, paramColor: true });
-  EV('glowCar','vehicle','unusual',1,'paint','car','GLOWING PEYKAN','Brighter than the sunset',
+  EV('glowCar','vehicle','unusual',1,'paint','car','GLOWING CAR','Brighter than the sunset',
     '*glow *glowing *neoncar *derakhshan *درخشان *نورانی *برقبرقی',
     ['glowing car','make the car glow','ماشین بدرخشه','mashin bederakhse'],
     { mods: { paintGlow: 1.15 }, env: { bloomMul: 1.5 } });
-  EV('rocketCar','vehicle','unusual',2,'speed','car','ROCKET PEYKAN','Houston, we have a Peykan',
+  EV('rocketCar','vehicle','unusual',2,'speed','car','ROCKET CAR','Houston, we have a car',
     '*rocket *missile *mooshak *موشک *راکت',
     ['rocket car','like a rocket','ماشین موشکی','mashine mooshaki'],
     { mods: { speedMul: 1.5, accelMul: 1.9, flameAlways: true, nitroInf: true, fovBoost: 6, quake: 0.06 } });
@@ -10755,7 +11454,7 @@ function initGame() {
     '*magnet *magnetic *ahenroba *آهنربا',
     ['coin magnet','attract coins','آهنربای سکه','ahanrobaye sekke'],
     { mods: { coinMagnet: true, coinRateMul: 1.7 } });
-  EV('heal','vehicle','common',1,'health','car','FULL REPAIR','The Peykan is brand new again',
+  EV('heal','vehicle','common',1,'health','car','FULL REPAIR','The car is brand new again',
     '*repair *heal *fix *tamir *salamati *تعمیر *درمان *سلامتی *درستش',
     ['repair the car','fix my car','full health','ماشین تعمیر بشه','mashin tamir beshe'],
     { instant: 'heal', mods: { paintGlow: 0.3 } });
@@ -10839,7 +11538,7 @@ function initGame() {
     ['cosmic portal','open a portal','دروازه کیهانی','darvazeye keihani'],
     { fx: ['portal'], mods: { scoreMul: 1.5 },
       env: { fog: 0x3d2a5e, horizon: [0.72,0.44,0.85], mid: [0.42,0.26,0.66], zenith: [0.1,0.07,0.3], star: 1.9, bloomMul: 1.5, cloudTint: 0x7a5ab0 } });
-  EV('ufo','world','rare',2,'skyfx','sky','UFO VISIT','They came to see the Peykan',
+  EV('ufo','world','rare',2,'skyfx','sky','UFO VISIT','They came to see the car',
     '*ufo *spaceship *safine *سفینه *بشقابپرنده',
     ['flying saucer','alien ship','بشقاب پرنده','boshghab parande'],
     { fx: ['ufo'], env: { star: 1.6, bloomMul: 1.3 } });
@@ -10924,11 +11623,11 @@ function initGame() {
       env: { fog: 0x1a1433, fogNear: 55, fogFar: 500, horizon: [0.9,0.3,0.7], mid: [0.36,0.18,0.58], zenith: [0.04,0.06,0.2],
         sunGlow: [0.3,0.9,1], sunColor: 0x4fd8ff, sunInt: ENV_BASE.sunInt * 0.5, star: 1.2, bloomMul: 1.85, reflMul: 1.6,
         roadTint: 0x6e7ab5, terrainTint: 0x3d3560, mountainTint: 0x332a52, palmTint: 0x2a9ab0, lampInt: 5.2, beamOpacity: 0.09, cloudTint: 0x241a44 } });
-  EV('cartoon','visual','unusual',1,'filter','world','CARTOON WORLD','Saturday morning Peykan',
+  EV('cartoon','visual','unusual',1,'filter','world','CARTOON WORLD','Saturday morning car',
     '*cartoon *animated *kartoone *کارتونی *کارتون',
     ['cartoon filter','cartoon world','دنیای کارتونی'],
     { filter: { sat: 1.6, contrast: 1.2 } });
-  EV('retro','visual','unusual',1,'filter','world','RETRO ARCADE','1986 called, it wants its Peykan',
+  EV('retro','visual','unusual',1,'filter','world','RETRO ARCADE','1986 called, it wants its car',
     '*retro *arcade *pixel *oldgame *ghadimi *قدیمی *پیکسلی *بازیقدیمی',
     ['retro arcade','pixel world','old game','بازی قدیمی'],
     { filter: { pixel: 5, sepia: 0.5, sat: 0.85, contrast: 1.08 } });
@@ -11142,10 +11841,10 @@ function initGame() {
   });
   /* ----- vehicle variants ----- */
   var VEHICLE_VARIANTS = [
-    ['microCar','MICRO PEYKAN','Smaller than a shopping cart','*microcar *micro','micro car|ماشین میکروسکوپی','vehicle',{carScale:0.38,steerMul:1.45,scoreMul:1.8}],
-    ['monsterCar','MONSTER PEYKAN','It eats traffic for breakfast','*monstercar *monster','monster car|ماشین هیولایی|mashine heyulaei','vehicle',{carScale:2.45,steerMul:0.78,scoreMul:1.6,invincible:true}],
-    ['toyCar','TOY PEYKAN','Wind-up legend','*toycar','toy car|ماشین اسباب‌بازی','vehicle',{carScale:0.68,bounceAmp:0.2,bounceFreq:2.6,scoreMul:1.4}],
-    ['limoCar','LIMO PEYKAN','Stretched sunset luxury','*limo *limousine','limo peykan|لیموزین','vehicle',{carStretch:1.55,steerMul:0.85,scoreMul:1.35,paintColor:0x17171c}],
+    ['microCar','MICRO CAR','Smaller than a shopping cart','*microcar *micro','micro car|ماشین میکروسکوپی','vehicle',{carScale:0.38,steerMul:1.45,scoreMul:1.8}],
+    ['monsterCar','MONSTER CAR','It eats traffic for breakfast','*monstercar *monster','monster car|ماشین هیولایی|mashine heyulaei','vehicle',{carScale:2.45,steerMul:0.78,scoreMul:1.6,invincible:true}],
+    ['toyCar','TOY CAR','Wind-up legend','*toycar','toy car|ماشین اسباب‌بازی','vehicle',{carScale:0.68,bounceAmp:0.2,bounceFreq:2.6,scoreMul:1.4}],
+    ['limoCar','LIMO CAR','Stretched sunset luxury','*limo *limousine','limo peykan|لیموزین','vehicle',{carStretch:1.55,steerMul:0.85,scoreMul:1.35,paintColor:0x17171c}],
     ['snailMode','SNAIL MODE','Slow and proud of it','*snail','snail mode|حلزون|halazoon','vehicle',{speedMul:0.42,scoreMul:2.2}],
     ['turtleMode','TURTLE MODE','Steady wins the sunset','*turtle','turtle mode|لاک‌پشت','vehicle',{speedMul:0.58,invincible:true,scoreMul:1.7}],
     ['cheetahMode','CHEETAH MODE','Spots optional, speed mandatory','*cheetah','cheetah mode|یوزپلنگ','vehicle',{speedMul:1.45,accelMul:1.8,fovBoost:5}],
@@ -11157,11 +11856,11 @@ function initGame() {
     ['barrelRoll','BARREL ROLL','Rolling through the sunset','*barrelroll','barrel roll|غلت زدن','stunt',{flyH:4.6,carSpin:1.9,scoreMul:1.8}],
     ['loopLoop','LOOP THE LOOP','Pitching through reality','*looptheloop','loop the loop|ملق زدن','stunt',{flyH:5.2,carPitchOsc:2.2,scoreMul:1.8}],
     ['spinTop','SPINNING TOP','Yawning in circles','*spinningtop','spinning top|فرفره','stunt',{carYawOsc:2.6,steerMul:0.8,scoreMul:1.6}],
-    ['jellyCar','JELLY PEYKAN','Wobble wobble wobble','*jelly','jelly car|ماشین ژله‌ای|mashine zhelei','vehicle',{carJelly:0.24,bounceAmp:0.16,bounceFreq:3.1,scoreMul:1.4}],
-    ['rubberCar','RUBBER PEYKAN','Bounces off everything','*rubber','rubber car|ماشین لاستیکی','vehicle',{carJelly:0.14,bounceAmp:0.5,bounceFreq:2.4,invincible:true}],
+    ['jellyCar','JELLY CAR','Wobble wobble wobble','*jelly','jelly car|ماشین ژله‌ای|mashine zhelei','vehicle',{carJelly:0.24,bounceAmp:0.16,bounceFreq:3.1,scoreMul:1.4}],
+    ['rubberCar','RUBBER CAR','Bounces off everything','*rubber','rubber car|ماشین لاستیکی','vehicle',{carJelly:0.14,bounceAmp:0.5,bounceFreq:2.4,invincible:true}],
     ['kangaroo','KANGAROO MODE','Hop hop hop','*kangaroo','kangaroo|کانگورو','gravity',{jumpPower:8.2,gravMul:0.8,scoreMul:1.4}],
     ['trampoline','TRAMPOLINE ROAD','The asphalt is springy','*trampoline','trampoline|ترامپولین','gravity',{jumpPower:13.5,gravMul:0.72,scoreMul:1.6}],
-    ['moonBounce','MOON BOUNCE','One small hop for Peykan','*moonbounce','moon bounce|پرش ماه','gravity',{jumpPower:7,gravMul:0.32,bounceAmp:0.3,bounceFreq:0.8}],
+    ['moonBounce','MOON BOUNCE','One small hop for car','*moonbounce','moon bounce|پرش ماه','gravity',{jumpPower:7,gravMul:0.32,bounceAmp:0.3,bounceFreq:0.8}],
     ['heavyGravity','HEAVY GRAVITY','Everything weighs double','*heavygravity','heavy gravity|جاذبه سنگین','gravity',{gravMul:2.6,speedMul:0.88,steerMul:0.85,scoreMul:1.5}],
     ['shieldMode','SHIELD MODE','One free mistake','*shield *bubble','shield mode|سپر|separ','armor',{shield:true,paintGlow:0.35}],
     ['fragileMode','FRAGILE MODE','One hit and it is over','*fragile *glasscar','fragile mode|شیشه‌ای|shishei','armor',{fragile:true,scoreMul:3.2,carGhost:true}],
@@ -11178,7 +11877,7 @@ function initGame() {
     ['hornParty','HORN PARTY','Beep beep beep beep','*hornparty *horn','horn party|بوق‌بوق|boogh','vehicle',{melody:'horn',scoreMul:1.3}],
     ['engineRoar','ENGINE ROAR','A V8 lives under the bonnet','*engineroar *v8','engine roar|صدای موتور','vehicle',{enginePitch:0.55,speedMul:1.22,quake:0.05}],
     ['engineWhine','ENGINE WHINE','A tiny angry bee engine','*enginewhine','engine whine|موتور جیغی','vehicle',{enginePitch:1.9,speedMul:1.08}],
-    ['chromeCar','CHROME PEYKAN','Mirror on wheels','*chromecar *chrome','chrome car|ماشین کرومی','paint',{paintColor:0xdfe8f2,paintGlow:0.85}],
+    ['chromeCar','CHROME CAR','Mirror on wheels','*chromecar *chrome','chrome car|ماشین کرومی','paint',{paintColor:0xdfe8f2,paintGlow:0.85}],
     ['matteBlack','MATTE BLACK','Stealth sunset edition','*matteblack','matte black|مشکی مات','paint',{paintColor:0x101014,scoreMul:1.35}],
     ['taxiMode','TAXI MODE','Yellow cab, sunset shift','*taximode *taxi','taxi mode|تاکسی|taxi','paint',{paintColor:0xf2b705,coinRateMul:1.8,scoreMul:1.3}],
     ['lightShow','LIGHT SHOW','Every lamp joins the party','*lightshow','light show|نمایش نور','vehicle',{lampCycle:true,paintCycle:true,melody:'beat'}]
@@ -11192,14 +11891,14 @@ function initGame() {
   });
   /* paint colours as named events */
   var PAINT_EVENTS = [
-    ['redPeykan','RED PEYKAN','Classic Peykan red','*redpeykan','red peykan|پیکان قرمز',0xe11d2e],
-    ['greenPeykan','GREEN PEYKAN','Garden green legend','*greenpeykan','green peykan|پیکان سبز',0x16a34a],
-    ['yellowPeykan','YELLOW PEYKAN','Sunshine on wheels','*yellowpeykan','yellow peykan|پیکان زرد',0xfacc15],
-    ['purplePeykan','PURPLE PEYKAN','Royal violet ride','*purplepeykan','purple peykan|پیکان بنفش',0x9333ea],
-    ['pinkPeykan','PINK PEYKAN','Bubblegum cruiser','*pinkpeykan','pink peykan|پیکان صورتی',0xec4899],
-    ['whitePeykan','WHITE PEYKAN','Clean as fresh snow','*whitepeykan','white peykan|پیکان سفید',0xf5f5f0],
-    ['orangePeykan','ORANGE PEYKAN','Sunset matching paint','*orangepeykan','orange peykan|پیکان نارنجی',0xf97316],
-    ['tealPeykan','TEAL PEYKAN','Lagoon coloured legend','*tealpeykan','teal peykan|پیکان فیروزه‌ای',0x14b8a6]
+    ['redcar','RED CAR','Classic car red','*redpeykan','red peykan|پیکان قرمز',0xe11d2e],
+    ['greencar','GREEN CAR','Garden green legend','*greenpeykan','green peykan|پیکان سبز',0x16a34a],
+    ['yellowcar','YELLOW CAR','Sunshine on wheels','*yellowpeykan','yellow peykan|پیکان زرد',0xfacc15],
+    ['purplecar','PURPLE CAR','Royal violet ride','*purplepeykan','purple peykan|پیکان بنفش',0x9333ea],
+    ['pinkcar','PINK CAR','Bubblegum cruiser','*pinkpeykan','pink peykan|پیکان صورتی',0xec4899],
+    ['whitecar','WHITE CAR','Clean as fresh snow','*whitepeykan','white peykan|پیکان سفید',0xf5f5f0],
+    ['orangecar','ORANGE CAR','Sunset matching paint','*orangepeykan','orange peykan|پیکان نارنجی',0xf97316],
+    ['tealcar','TEAL CAR','Lagoon coloured legend','*tealpeykan','teal peykan|پیکان فیروزه‌ای',0x14b8a6]
   ];
   PAINT_EVENTS.forEach(function (r) {
     EV(r[0], 'vehicle', 'common', 1, 'paint', 'car', r[1], r[2], r[3], r[4].split('|'),
@@ -11504,7 +12203,7 @@ function initGame() {
     ['midnightCarnival','MIDNIGHT CARNIVAL','Dark sky, bright chaos','*midnightcarnival','midnight carnival|کارناوال نیمه‌شب',
       { fx:['fireworks','neonEdges'], weather:['confetti',1.2], mods:{melody:'samba',lampCycle:true,paintCycle:true,scoreMul:2.1},
         env:envOf([0.55,0.4,0.8],[0.3,0.22,0.6],[0.05,0.06,0.25],0x2e2450,{star:2,lampInt:5.4,bloomMul:1.7,roadTint:0x8a84b8}) }],
-    ['peykanLegend','PEYKAN LEGEND','Golden, glowing, invincible, flying','*peykanlegend','peykan legend|افسانه پیکان',
+    ['peykanLegend','CAR LEGEND','Golden, glowing, invincible, flying','*peykanlegend','peykan legend|افسانه پیکان',
       { fx:['wings','fireworks'], mods:{flyH:5.4,paintColor:0xf7c948,paintGlow:0.9,invincible:true,shield:true,scoreMul:2.2,melody:'festival'} }],
     ['everythingChaos','EVERYTHING CHAOS','Yes. All of it. At once.','*everythingchaos','everything chaos|همه آشوب‌ها',
       { fx:['fireworks','neonEdges','wings'], weather:['confetti',1.3], mods:{flyH:4.8,drop:'chaosMix',dropRate:1.2,trafficMode:'dance',paintCycle:true,lampCycle:true,melody:'beat',scoreMul:2.6} }]
@@ -13592,9 +14291,10 @@ function initGame() {
     if (!CHAOS_FX.eclipse) eclipseDisc.scale.set(0.01, 0.01, 1);
     /* traffic visibility follows the merged mode immediately */
     traffic.forEach(function (t, i) {
-      var show = MOD.trafficMode !== 'none' && MOD.trafficMode !== 'invisible';
-      if (show && !t.refs.group.visible && t.z > -70) spawnTraffic(t, rand(-340, -290) - i * 18);
+      var show = i < trafficLimit && MOD.trafficMode !== 'none' && MOD.trafficMode !== 'invisible';
+      if (show && !t.refs.group.visible && t.z > -70) spawnTraffic(t, rand(-315, -275) - i * 14);
       t.refs.group.visible = show;
+      t.refs.blob.visible = show;
     });
     wingGroup.visible = !!CHAOS_FX.wings;
     neonStrips.forEach(function (s) { s.visible = !!CHAOS_FX.neonEdges; });
@@ -13672,7 +14372,10 @@ function initGame() {
     Object.keys(FILT_BASE).forEach(function (k) { filtTgt[k] = FILT_BASE[k]; });
     Object.keys(CHAOS_FX).forEach(function (k) { delete CHAOS_FX[k]; });
     weatherSetup(null, 0);
-    traffic.forEach(function (t) { t.refs.group.visible = true; });
+    traffic.forEach(function (t, i) {
+      t.refs.group.visible = i < trafficLimit;
+      t.refs.blob.visible = i < trafficLimit;
+    });
     wingGroup.visible = false;
     neonStrips.forEach(function (s) { s.visible = false; });
     floodPlane.visible = false; splitGroup.visible = false;
@@ -13813,8 +14516,7 @@ function initGame() {
     for (i = 0; i < ENV_KEYS_SKY.length; i++) { key = ENV_KEYS_SKY[i]; envCur[key].lerp(envTgt[key], k); }
     for (i = 0; i < ENV_KEYS_NUM.length; i++) { key = ENV_KEYS_NUM[i]; envCur[key] = lerp(envCur[key], envTgt[key], k); }
     scene.fog.color.copy(envCur.fog);
-    if (garageBackdropOn) scene.background.setHex(0x0a1016);
-    else scene.background.copy(envCur.fog);
+    scene.background.copy(envCur.fog);
     scene.fog.near = envCur.fogNear; scene.fog.far = envCur.fogFar;
     var su = sky.material.uniforms;
     su.uHorizon.value.copy(envCur.horizon); su.uMid.value.copy(envCur.mid);
@@ -14062,11 +14764,16 @@ function initGame() {
     camX = lerp(camX, game.x * 0.62, 1 - Math.exp(-dt * 3.4));
     var shakeAmp = game.shake * game.shake * 0.16 + MOD.quake * 0.11 + (MOD.camShake || 0) * 0.14;
     if (game.state === 'ready' || (game.state === 'paused' && garageOpen)) {
-      var orbit = garageOpen ? Math.sin(game.time * 0.32) * 0.85 : Math.sin(game.time * 0.14) * 0.3;
-      var dist = garageOpen ? 6.9 : 6.8; /* hero car large, close to the lens, centre-right */
-      camera.position.set(game.x + Math.sin(orbit) * dist * 0.5 + dist * 0.78,
-        garageOpen ? 1.95 : 1.78, Math.cos(orbit) * dist * 0.55);
-      camera.lookAt(game.x + (garageOpen ? 1.9 + clamp(2.2 - camera.aspect, 0, 1) * 2.2 : -(3.65 + clamp(2.35 - camera.aspect, 0, 1.1) * 3.4)), 0.82, -0.4);
+      /* v12: camera very close to the car on the road. Menu: car
+         centre-right in front of the portal, rows on the left.
+         Customize: car centre-left at a clean three-quarter angle,
+         panel on the right, paint/rims/glow all readable. */
+      var orbit = garageOpen ? Math.sin(game.time * 0.26) * 0.55 : Math.sin(game.time * 0.13) * 0.22;
+      var dist = garageOpen ? 5.7 : 5.6;
+      camera.position.set(game.x + Math.sin(orbit) * dist * 0.42 + dist * 0.72,
+        garageOpen ? 1.62 : 1.52, Math.cos(orbit) * dist * 0.52);
+      camera.lookAt(game.x + (garageOpen ? 0.35 + clamp(2.2 - camera.aspect, 0, 1) * 1.1
+        : -(2.9 + clamp(2.35 - camera.aspect, 0, 1.1) * 2.8)), 0.8, -0.3);
       CHAOS.camRollCur = lerp(CHAOS.camRollCur, 0, 1 - Math.exp(-dt * 2.4));
       return;
     }
@@ -14121,11 +14828,6 @@ function initGame() {
     if (CHAOS.phase !== 'drive') {
       chaosEl.chaosTimer.textContent = 'NOW';
       chaosEl.chaosBarFill.style.width = '100%';
-      return;
-    }
-    if (driveMode === 'cruise') {
-      chaosEl.chaosTimer.textContent = 'CRUISE';
-      chaosEl.chaosBarFill.style.width = '0%';
       return;
     }
     var left = Math.max(0, CHAOS.timer);
@@ -14259,7 +14961,7 @@ function initGame() {
      cannot stretch or skip the 10-second input window. */
   function chaosRealTick(dtReal, now) {
     if (CHAOS.phase === 'drive') {
-      var drivingNow = game.state === 'playing' && !BENCH_MODE && driveMode !== 'cruise' &&
+      var drivingNow = game.state === 'playing' && !BENCH_MODE &&
         !garageOpen;
       if (drivingNow) {
         chaosArmDrive(now); /* wall-clock deadline; FPS cannot stretch it */
@@ -14273,7 +14975,7 @@ function initGame() {
         }
         if (CHAOS.timer <= 0) chaosOpenClock();
       } else {
-        chaosFreezeDrive(now); /* paused / garage / cruise: time preserved */
+        chaosFreezeDrive(now); /* paused / customize: time preserved */
       }
       return;
     }
@@ -14390,8 +15092,8 @@ function initGame() {
       })()
     };
   }
-  if (window.__PEYKAN__) {
-    window.__PEYKAN__.chaos = {
+  if (window.__CAR__) {
+    window.__CAR__.chaos = {
       interpret: function (text) {
         var r = chaosInterpret(text);
         return { random: r.random, reason: r.reason, topScore: r.topScore,
@@ -14446,6 +15148,86 @@ function initGame() {
     if (key === 'topSpeed') return Math.max(sess.topSpeed, cur.topSpeed);
     return sess[key] + (cur[key] || 0);
   }
+  /* ---- v12 rank system: five original devil-face emblems drawn in
+     SVG, escalating calm yellow -> angry orange -> purple teeth ->
+     blue-grey red eyes -> cracked stone. Replaces the old LV badge;
+     progress is session XP (honest local progression). ---- */
+  var RANKS = [
+    { name: 'CALM DEVIL', xp: 0, face: '#f7e7a1', horn: '#e8a34c', eye: '#241a10',
+      mouth: 'flat', glow: 'rgba(247,231,161,.55)' },
+    { name: 'ANGRY DEVIL', xp: 240, face: '#f6b26b', horn: '#d97a1e', eye: '#241a10',
+      mouth: 'frown', glow: 'rgba(255,122,0,.6)' },
+    { name: 'FERAL DEVIL', xp: 480, face: '#a855f7', horn: '#6d28d9', eye: '#1c0b2e',
+      mouth: 'teeth', glow: 'rgba(192,38,211,.75)' },
+    { name: 'RED-EYE DEVIL', xp: 720, face: '#b9c4de', horn: '#7c8aa8', eye: '#e11d2e',
+      mouth: 'grin', glow: 'rgba(225,29,46,.65)' },
+    { name: 'STONE DEVIL', xp: 960, face: '#93a7b4', horn: '#5f7280', eye: '#10161c',
+      mouth: 'crack', glow: 'rgba(147,167,180,.8)' }
+  ];
+  function rankForXP(xp) {
+    var idx = 0;
+    for (var i = 0; i < RANKS.length; i++) if (xp >= RANKS[i].xp) idx = i;
+    var cur = RANKS[idx];
+    var next = RANKS[idx + 1] || null;
+    var frac = next ? clamp((xp - cur.xp) / (next.xp - cur.xp), 0, 1) : 1;
+    return { idx: idx, rank: cur, next: next, frac: frac };
+  }
+  function devilEmblemSVG(idx) {
+    var r = RANKS[clamp(idx, 0, RANKS.length - 1)];
+    var angry = idx >= 1;
+    var browL = angry ? 'M18 30 L31 36' : 'M18 32 L31 32';
+    var browR = angry ? 'M46 30 L33 36' : 'M46 32 L33 32';
+    var eyeL = idx === 3
+      ? '<path d="M19 38 Q25 33 31 38 Q25 42 19 38Z" fill="#fff"/><circle cx="25" cy="38" r="2.6" fill="' + r.eye + '"/>'
+      : '<path d="M19 36 Q25 41 31 36 Q25 39.5 19 36Z" fill="' + r.eye + '"/>';
+    var eyeR = idx === 3
+      ? '<path d="M33 38 Q39 33 45 38 Q39 42 33 38Z" fill="#fff"/><circle cx="39" cy="38" r="2.6" fill="' + r.eye + '"/>'
+      : '<path d="M33 36 Q39 41 45 36 Q39 39.5 33 36Z" fill="' + r.eye + '"/>';
+    var mouth = '';
+    if (r.mouth === 'flat') mouth = '<path d="M25 50 H39" stroke="#241a10" stroke-width="3" stroke-linecap="round"/>';
+    else if (r.mouth === 'frown') mouth = '<path d="M24 53 Q32 46 40 53" fill="none" stroke="#241a10" stroke-width="3.2" stroke-linecap="round"/>';
+    else if (r.mouth === 'teeth') mouth =
+      '<rect x="21" y="46" width="22" height="9" rx="3" fill="#fff" stroke="#1c0b2e" stroke-width="2.4"/>' +
+      '<path d="M21 50.5 H43 M26.5 46 V55 M32 46 V55 M37.5 46 V55" stroke="#1c0b2e" stroke-width="1.6"/>';
+    else if (r.mouth === 'grin') mouth =
+      '<path d="M23 49 Q32 56 41 49" fill="none" stroke="#241a10" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M26 51.5 L28 55 L30 52 M34 52 L36 55 L38 51.5" fill="#fff" stroke="#241a10" stroke-width="1.2"/>';
+    else mouth =
+      '<path d="M24 52 Q32 47 40 52" fill="none" stroke="#10161c" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M32 14 L29 24 L34 30 L30 40 M20 20 L26 27 L22 34 M44 20 L38 27 L42 34 M32 52 L30 60" fill="none" stroke="rgba(16,22,28,.55)" stroke-width="1.7" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 64 64" role="img" aria-label="' + r.name + ' rank emblem" ' +
+      'style="filter:drop-shadow(0 0 7px ' + r.glow + ')">' +
+      '<path d="M14 22 Q6 12 10 4 Q18 8 20 18Z" fill="' + r.horn + '" stroke="#160a24" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="M50 22 Q58 12 54 4 Q46 8 44 18Z" fill="' + r.horn + '" stroke="#160a24" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<circle cx="32" cy="36" r="23" fill="' + r.face + '" stroke="#160a24" stroke-width="3"/>' +
+      '<path d="' + browL + '" stroke="#160a24" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<path d="' + browR + '" stroke="#160a24" stroke-width="3.4" stroke-linecap="round"/>' +
+      eyeL + eyeR + mouth + '</svg>';
+  }
+  var lastRankIdx = -1;
+  function syncRankUI() {
+    var xp = (typeof seasonXP === 'function') ? seasonXP() : 0;
+    var info = rankForXP(xp);
+    var emb = document.getElementById('rankEmblem');
+    if (emb && info.idx !== lastRankIdx) {
+      emb.innerHTML = devilEmblemSVG(info.idx);
+      if (lastRankIdx >= 0 && info.idx > lastRankIdx) {
+        popup('RANK UP — ' + info.rank.name + '!');
+        beep(659, 0.16, 'triangle', 0.18); beep(988, 0.22, 'triangle', 0.18, 0.12);
+        beep(1318, 0.3, 'triangle', 0.16, 0.26);
+      }
+      lastRankIdx = info.idx;
+    }
+    var nameEl = document.getElementById('rankName');
+    if (nameEl) nameEl.textContent = info.rank.name;
+    var fill = document.getElementById('rankHonorFill');
+    if (fill) fill.style.width = Math.max(4, Math.round(info.frac * 100)) + '%';
+    var xpEl = document.getElementById('rankXp');
+    if (xpEl) xpEl.textContent = info.next
+      ? fa(xp) + ' XP · NEXT: ' + info.next.name.replace(' DEVIL', '')
+      : fa(xp) + ' XP · MAX RANK';
+    return info;
+  }
   function syncWalletUI() {
     ['walletCoins', 'garageCoins'].forEach(function (id) {
       var n = document.getElementById(id); if (n) n.textContent = fa(wallet.coins);
@@ -14453,8 +15235,7 @@ function initGame() {
     ['walletGems', 'garageGems'].forEach(function (id) {
       var n = document.getElementById(id); if (n) n.textContent = fa(wallet.gems);
     });
-    var lv = document.getElementById('levelBadge');
-    if (lv && typeof seasonXP === 'function') lv.textContent = Math.min(10, Math.floor(seasonXP() / 120) + 1);
+    syncRankUI();
   }
   /* ---------- overlay management ---------- */
   var overlayReturn = 'main';
@@ -14559,7 +15340,7 @@ function initGame() {
     libSearchTimer = setTimeout(renderLibrary, 130);
   });
   document.getElementById('chaosCountChip').textContent = CHAOS_EVENTS.length;
-  /* ---------- garage customization ---------- */
+  /* ---------- customize (car stays on the road, camera close) ---------- */
   var custom = { paint: 0x0643b8, finish: 'gloss', stripes: 'none', rim: 'classic',
     wheels: 'stock', glow: 'off', kit: 'none', roof: 'none', exhaust: 'single',
     lights: 'warm', tint: 'clear', horn: 'classic', flame: 'blue', gear: 'auto' };
@@ -14791,7 +15572,7 @@ function initGame() {
   }
   var GARAGE_SECTIONS = [
     { key: 'paint', label: 'PAINT', type: 'swatch', options: [
-      [0x0643b8, 'Peykan Blue', 0], [0xe11d2e, 'Red', 0], [0xf5f5f0, 'White', 0],
+      [0x0643b8, 'Chaos Blue', 0], [0xe11d2e, 'Red', 0], [0xf5f5f0, 'White', 0],
       [0x17171c, 'Black', 20], [0x16a34a, 'Green', 20], [0xfacc15, 'Yellow', 30],
       [0x9333ea, 'Purple', 40], [0xec4899, 'Pink', 40], [0xf7c948, 'Gold', 120],
       [0x14b8a6, 'Teal', 40], [0xf97316, 'Orange', 30], [0xdfe8f2, 'Chrome', 150],
@@ -14851,9 +15632,30 @@ function initGame() {
       ['auto', 'Automatic', 0], ['manual', 'Manual shifts', 0]
     ] }
   ];
+  var CUSTOM_DESCS = {
+    paint: 'Body colour, previewed live on the road.',
+    finish: 'How the paint catches the sunset light.',
+    stripes: 'Racing stripes and side decals.',
+    rim: 'Wheel rim colour and glow.',
+    wheels: 'Wheel diameter and stance.',
+    glow: 'Neon light pooling under the car.',
+    kit: 'Spoiler, skirts, lip and scoop.',
+    roof: 'Rack, rally lamps or taxi sign.',
+    exhaust: 'Single, dual or sport tips.',
+    lights: 'Headlamp colour, beams included.',
+    tint: 'Window glass tint.',
+    flame: 'Nitro flame colour when you swipe up.',
+    horn: 'Horn voice — press H while driving.',
+    gear: 'Automatic, or manual shift feel.'
+  };
+  function customInfoText(sec, name, cost, isOwned, selected) {
+    return sec.label + ' · ' + name + (selected ? ' — selected' : '') +
+      (isOwned ? '' : ' · ' + cost + ' coins') + ' — ' + (CUSTOM_DESCS[sec.key] || '');
+  }
   function renderGarage() {
     var body = document.getElementById('garageBody');
     body.innerHTML = '';
+    var infoEl = document.getElementById('customInfo');
     GARAGE_SECTIONS.forEach(function (sec) {
       var label = document.createElement('span');
       label.className = 'garage-cat'; label.textContent = sec.label;
@@ -14871,6 +15673,7 @@ function initGame() {
         b.setAttribute('aria-label', name + (isOwned ? '' : ', ' + cost + ' coins'));
         b.title = name;
         if (sec.type === 'swatch') {
+          b.style.setProperty('--sw', '#' + value.toString(16).padStart(6, '0'));
           b.style.background = '#' + value.toString(16).padStart(6, '0');
           if (!isOwned) b.textContent = cost;
           b.style.color = '#fff'; b.style.fontWeight = '900'; b.style.fontSize = '12px';
@@ -14878,15 +15681,28 @@ function initGame() {
         } else {
           b.innerHTML = name + (isOwned ? '' : ' <span class="cost">' + cost + ' coins</span>');
         }
+        function showInfo() {
+          if (infoEl) infoEl.textContent =
+            customInfoText(sec, name, cost, isOwned, custom[sec.key] === value);
+        }
+        b.addEventListener('pointerenter', showInfo);
+        b.addEventListener('focus', showInfo);
+        b.addEventListener('touchstart', showInfo, { passive: true });
+        if (custom[sec.key] === value && sec.key === 'paint' && infoEl &&
+            !renderGarage._infoInit) {
+          renderGarage._infoInit = true; showInfo();
+        }
         b.addEventListener('click', function () {
           if (!isOwned) {
-            if (wallet.coins < cost) { popup('Need ' + cost + ' coins — drive & collect!'); beep(220, 0.18, 'sawtooth', 0.1); return; }
+            if (wallet.coins < cost) { popup('Need ' + cost + ' coins — drive & collect!'); beep(220, 0.18, 'sawtooth', 0.1); showInfo(); return; }
             wallet.coins -= cost; owned[ownKey] = true;
             popup(name + ' unlocked!');
             beep(1046, 0.14, 'triangle', 0.16); beep(1568, 0.2, 'triangle', 0.14, 0.09);
           }
           custom[sec.key] = value;
           applyCustom(); renderGarage();
+          var info2 = document.getElementById('customInfo');
+          if (info2) info2.textContent = customInfoText(sec, name, cost, true, true);
           if (sec.key === 'horn') playHorn();
         });
         row.appendChild(b);
@@ -14904,218 +15720,35 @@ function initGame() {
       beep(740, 0.14, 'square', 0.12); beep(740, 0.14, 'square', 0.12, 0.2); beep(988, 0.3, 'square', 0.12, 0.4);
     } else { beep(440, 0.42, 'triangle', 0.2); beep(554, 0.42, 'triangle', 0.16); }
   }
-  /* garage 3D set: lift, parts wall, hex ceiling lights, glossy floor */
-  var garageSet = (function buildGarageSet() {
-    var g = new THREE.Group();
-    var floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 48),
-      new THREE.MeshStandardMaterial({ color: 0x22303c, metalness: 0.35, roughness: 0.5, envMapIntensity: 0.7 }));
-    floor.rotation.x = -Math.PI / 2; floor.position.y = 0.01; floor.receiveShadow = true; g.add(floor);
-    var wallMat = new THREE.MeshStandardMaterial({ color: 0x93a3ae, roughness: 0.92 });
-    var backWall = new THREE.Mesh(new THREE.PlaneGeometry(34, 11), wallMat);
-    backWall.position.set(0, 5.5, -10.5); g.add(backWall);
-    var sideWall = new THREE.Mesh(new THREE.PlaneGeometry(26, 11), wallMat);
-    sideWall.rotation.y = Math.PI / 2; sideWall.position.set(-12, 5.5, 0); g.add(sideWall);
-    /* parts on the back wall: wheels, spoilers, exhausts */
-    var partMat = new THREE.MeshStandardMaterial({ color: 0x2c3e48, metalness: 0.6, roughness: 0.4 });
-    var accentMat = new THREE.MeshStandardMaterial({ color: 0x0d3b38, emissive: 0x2dd4bf, emissiveIntensity: 1.6 });
-    for (var i = 0; i < 4; i++) {
-      var wheel = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.24, 12, 28),
-        new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.9 }));
-      wheel.position.set(-7.5 + i * 2.1, 3.4, -10.2); g.add(wheel);
-      var hub = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.16, 20), partMat);
-      hub.rotation.x = Math.PI / 2; hub.position.copy(wheel.position); g.add(hub);
-    }
-    for (var j = 0; j < 3; j++) {
-      var spoiler = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.09, 0.55), j === 1 ? accentMat : partMat);
-      spoiler.position.set(3.6 + j * 0.4, 2.6 + j * 1.15, -10.15); spoiler.rotation.x = -0.16; g.add(spoiler);
-      var pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1.7, 12), partMat);
-      pipe.rotation.z = Math.PI / 2; pipe.position.set(-6 + j * 2.4, 5.6, -10.2); g.add(pipe);
-    }
-    /* hex ceiling lights */
-    for (var hx = -1; hx <= 1; hx++) for (var hz = -1; hz <= 1; hz++) {
-      var hex = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.055, 6, 6),
-        new THREE.MeshStandardMaterial({ color: 0x08302c, emissive: 0x2dd4bf, emissiveIntensity: 2.6 }));
-      hex.rotation.x = Math.PI / 2; hex.rotation.z = Math.PI / 6;
-      hex.position.set(hx * 4.6, 7.4, hz * 4.2 - 1); g.add(hex);
-    }
-    /* two-post lift */
-    [-1.9, 1.9].forEach(function (lz) {
-      var post = new THREE.Mesh(new THREE.BoxGeometry(0.42, 5.6, 0.42),
-        new THREE.MeshStandardMaterial({ color: 0x0f766e, metalness: 0.5, roughness: 0.45 }));
-      post.position.set(-2.9, 2.8, lz); g.add(post);
-      var arm = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 0.3), partMat);
-      arm.position.set(-1.9, 0.32, lz); g.add(arm);
-    });
-    var sign = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.12),
-      new THREE.MeshStandardMaterial({ map: signTexture([['PEYKAN GARAGE', 42]], '#08302c', '#99f6e4'),
-        emissive: 0x2dd4bf, emissiveIntensity: 0.32, emissiveMap: null }));
-    sign.position.set(-3.4, 7.45, -10.4); g.add(sign);
-    var ceiling = new THREE.Mesh(new THREE.PlaneGeometry(34, 26), wallMat);
-    ceiling.rotation.x = Math.PI / 2; ceiling.position.y = 8.1; g.add(ceiling);
-    /* brick walls, tool cabinets, shelves, neon strip, platform,
-       warm work light + teal glow — the menu's live workshop */
-    var brickC = document.createElement('canvas'); brickC.width = brickC.height = 512;
-    var bx = brickC.getContext('2d');
-    bx.fillStyle = '#39454e'; bx.fillRect(0, 0, 512, 512);
-    for (var by = 0; by < 8; by++) for (var bxx = 0; bxx < 5; bxx++) {
-      bx.fillStyle = ['#4a5862', '#42505a', '#525f69'][(by + bxx) % 3];
-      bx.fillRect(bxx * 128 + (by % 2) * 64 - 64 + 3, by * 64 + 3, 122, 58);
-    }
-    var brickTex = new THREE.CanvasTexture(brickC);
-    brickTex.wrapS = brickTex.wrapT = THREE.RepeatWrapping; brickTex.repeat.set(7, 2.4); brickTex.anisotropy = Q.eff.aniso;
-    brickTex.colorSpace = THREE.SRGBColorSpace;
-    wallMat.map = brickTex;
-    /* bump map from the same brick courses = mortar depth */
-    var bumpC = document.createElement('canvas'); bumpC.width = bumpC.height = 512;
-    var ux = bumpC.getContext('2d');
-    ux.fillStyle = '#303030'; ux.fillRect(0, 0, 512, 512);
-    for (var uy = 0; uy < 8; uy++) for (var uxx = 0; uxx < 5; uxx++) {
-      var g1 = 150 + ((uy * 7 + uxx * 13) % 60);
-      ux.fillStyle = 'rgb(' + g1 + ',' + g1 + ',' + g1 + ')';
-      ux.fillRect(uxx * 128 + (uy % 2) * 64 - 64 + 3, uy * 64 + 3, 122, 58);
-      for (var sp = 0; sp < 260; sp++) {
-        var sv = 90 + Math.random() * 130 | 0;
-        ux.fillStyle = 'rgba(' + sv + ',' + sv + ',' + sv + ',.5)';
-        ux.fillRect(uxx * 128 + (uy % 2) * 64 - 64 + 4 + Math.random() * 118, uy * 64 + 4 + Math.random() * 54, 2, 2);
-      }
-    }
-    var brickBump = new THREE.CanvasTexture(bumpC);
-    brickBump.wrapS = brickBump.wrapT = THREE.RepeatWrapping; brickBump.repeat.set(7, 2.4);
-    wallMat.bumpMap = brickBump; wallMat.bumpScale = 0.9; wallMat.needsUpdate = true;
-    /* concrete floor: noise albedo + roughness map (glossy wet
-       patches vs dry rough concrete) */
-    var concC = document.createElement('canvas'); concC.width = concC.height = 512;
-    var cx2 = concC.getContext('2d');
-    cx2.fillStyle = '#2b3742'; cx2.fillRect(0, 0, 512, 512);
-    for (var n1 = 0; n1 < 26000; n1++) {
-      var nv = 34 + Math.random() * 46 | 0;
-      cx2.fillStyle = 'rgba(' + nv + ',' + (nv + 9) + ',' + (nv + 16) + ',.55)';
-      cx2.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
-    }
-    cx2.strokeStyle = 'rgba(12,16,20,.65)'; cx2.lineWidth = 3;
-    cx2.beginPath(); cx2.moveTo(0, 170); cx2.lineTo(512, 170);
-    cx2.moveTo(0, 342); cx2.lineTo(512, 342); cx2.moveTo(256, 0); cx2.lineTo(256, 512); cx2.stroke();
-    var concTex = new THREE.CanvasTexture(concC);
-    concTex.wrapS = concTex.wrapT = THREE.RepeatWrapping; concTex.repeat.set(6, 4);
-    concTex.colorSpace = THREE.SRGBColorSpace; concTex.anisotropy = Q.eff.aniso;
-    var roughC = document.createElement('canvas'); roughC.width = roughC.height = 512;
-    var rx = roughC.getContext('2d');
-    rx.fillStyle = '#b4b4b4'; rx.fillRect(0, 0, 512, 512);
-    for (var pud = 0; pud < 26; pud++) {
-      var px2 = Math.random() * 512, py2 = Math.random() * 512, pr = 26 + Math.random() * 90;
-      var grad = rx.createRadialGradient(px2, py2, 2, px2, py2, pr);
-      grad.addColorStop(0, 'rgba(18,18,18,.95)');
-      grad.addColorStop(0.7, 'rgba(40,40,40,.75)');
-      grad.addColorStop(1, 'rgba(60,60,60,0)');
-      rx.fillStyle = grad;
-      rx.beginPath(); rx.ellipse(px2, py2, pr, pr * 0.55, Math.random() * 3, 0, 7); rx.fill();
-    }
-    var roughTex = new THREE.CanvasTexture(roughC);
-    roughTex.wrapS = roughTex.wrapT = THREE.RepeatWrapping; roughTex.repeat.set(6, 4);
-    floor.material.map = concTex;
-    floor.material.roughness = 0.86; /* no mirror puddles: they blew out to white */ floor.material.metalness = 0.0;
-    floor.material.envMapIntensity = 0.14; floor.material.needsUpdate = true;
-    /* ambient occlusion: soft contact shadow under the hero car +
-       darkened wall bases/corners */
-    var aoC = document.createElement('canvas'); aoC.width = aoC.height = 256;
-    var ax = aoC.getContext('2d');
-    var aoGrad = ax.createRadialGradient(128, 128, 12, 128, 128, 126);
-    aoGrad.addColorStop(0, 'rgba(0,0,0,.78)');
-    aoGrad.addColorStop(0.62, 'rgba(0,0,0,.42)');
-    aoGrad.addColorStop(1, 'rgba(0,0,0,0)');
-    ax.fillStyle = aoGrad; ax.fillRect(0, 0, 256, 256);
-    var aoTex = new THREE.CanvasTexture(aoC);
-    var aoPlane = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 5.6),
-      new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false }));
-    aoPlane.rotation.x = -Math.PI / 2; aoPlane.position.y = 0.155; g.add(aoPlane);
-    var baseAO = new THREE.Mesh(new THREE.PlaneGeometry(34, 1.7),
-      new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false, opacity: 0.55 }));
-    baseAO.position.set(0, 0.8, -10.42); g.add(baseAO);
-    /* dust-haze light shafts under the hex ceiling lights */
-    var shaftMat = new THREE.MeshBasicMaterial({ color: 0x9ff5e8, transparent: true, opacity: 0.016,
-      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-    for (var shx = -1; shx <= 1; shx++) {
-      var shaft = new THREE.Mesh(new THREE.ConeGeometry(2.5, 7.2, 20, 1, true), shaftMat);
-      shaft.position.set(shx * 4.6, 3.8, -1); g.add(shaft);
-    }
-    var warmShaft = new THREE.Mesh(new THREE.ConeGeometry(3.4, 8, 20, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xffc98a, transparent: true, opacity: 0.014,
-        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-    warmShaft.position.set(5.5, 4.2, 2.5); warmShaft.rotation.z = 0.32; g.add(warmShaft);
-    var cabMat = new THREE.MeshStandardMaterial({ color: 0x8c2b1d, metalness: 0.45, roughness: 0.5 });
-    var cabMat2 = new THREE.MeshStandardMaterial({ color: 0x14532d, metalness: 0.45, roughness: 0.5 });
-    [[8.6, cabMat], [10.1, cabMat2]].forEach(function (cab) {
-      var box = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.5, 0.7), cab[1]);
-      box.position.set(cab[0], 1.25, -9.9); g.add(box);
-      for (var dr = 0; dr < 5; dr++) {
-        var handle = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.05, 0.05), partMat);
-        handle.position.set(cab[0], 0.45 + dr * 0.46, -9.52); g.add(handle);
-      }
-    });
-    for (var sh = 0; sh < 3; sh++) {
-      var shelf = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.09, 0.62), partMat);
-      shelf.position.set(-8.2, 1.7 + sh * 1.05, -10.05); g.add(shelf);
-      for (var can = 0; can < 6; can++) {
-        var tin = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.42, 10),
-          new THREE.MeshStandardMaterial({ color: [0xd97706, 0x0d9488, 0xb91c1c, 0x2563eb, 0xe5e7eb, 0xfacc15][can], roughness: 0.45, metalness: 0.4 }));
-        tin.position.set(-10 + can * 0.72, 1.96 + sh * 1.05, -10.05); g.add(tin);
-      }
-    }
-    var neonStrip = new THREE.Mesh(new THREE.BoxGeometry(15, 0.09, 0.09), accentMat);
-    neonStrip.position.set(0, 6.9, -10.3); g.add(neonStrip);
-    var platform = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.14, 5.4),
-      new THREE.MeshStandardMaterial({ color: 0x2a3844, metalness: 0.25, roughness: 0.5, envMapIntensity: 0.35 }));
-    platform.position.set(0, 0.07, 0); platform.receiveShadow = true; g.add(platform);
-    var platEdge = new THREE.Mesh(new THREE.BoxGeometry(7.7, 0.05, 5.5), accentMat);
-    platEdge.position.set(0, 0.015, 0); g.add(platEdge);
-    var warm = new THREE.PointLight(0xffa04d, 4, 30, 1.8);
-    warm.position.set(7.5, 7, 6.5); g.add(warm);
-    var tealGlow = new THREE.PointLight(0x2dd4bf, 22, 26, 1.8);
-    tealGlow.position.set(-6, 4.6, -6); g.add(tealGlow);
-    var keyLight = new THREE.SpotLight(0xfff1dd, 115, 34, 0.72, 0.65, 1.6);
-    keyLight.position.set(4.5, 7.6, 4.5);
-    keyLight.target.position.set(0, 0.6, 0);
-    keyLight.castShadow = !isMobile && !SOFTWARE_GL;
-    keyLight.shadow.mapSize.set(1024, 1024);
-    keyLight.shadow.bias = -0.0004; keyLight.shadow.radius = 4;
-    g.add(keyLight); g.add(keyLight.target);
-    var rimLight = new THREE.PointLight(0x67e8f9, 18, 20, 1.8);
-    rimLight.position.set(-5, 3.2, 4.5); g.add(rimLight);
-    var fill = new THREE.AmbientLight(0x9db8c6, 0.9); g.add(fill);
-    g.visible = false;
-    scene.add(g);
-    return g;
-  })();
-  var WORLD_OBJECTS = null, garageBackdropOn = false;
+  /* v12: no garage set at all — menu and customize keep the car on
+     the road, in front of the purple portal, camera close. */
+  var garageSet = null;
+  var garageBackdropOn = false;
   function syncGarageBackdrop() {
-    if (typeof garageSet === 'undefined' || !garageSet) return;
     var show = garageOpen || game.state === 'ready';
     garageBackdropOn = show;
-    garageSet.visible = show;
-    if (show) garageSet.position.set(game.x, 0, 0);
-    if (!WORLD_OBJECTS) {
-      WORLD_OBJECTS = [road, shoulderL, shoulderR, terrain, mountains, rayGroup,
-        sky, sunSprite, particles, citySkyline];
-      [fogBanks, roadFog, clouds, lamps, palms, signs, billboards].forEach(function (list) {
-        list.forEach(function (o) { WORLD_OBJECTS.push(o); });
+    menuPortal.visible = show;
+    if (show) {
+      traffic.forEach(function (t) {
+        t.refs.group.visible = false; t.refs.blob.visible = false;
       });
-      birds.forEach(function (b) { WORLD_OBJECTS.push(b.spr); });
-      [rockField, bushField, postField, reflectorField, grassField, treeField,
-       coneField, catField, powerField].forEach(function (f) { WORLD_OBJECTS.push(f.mesh); });
+      coins.forEach(function (c) { c.mesh.visible = false; });
+    } else {
+      traffic.forEach(function (t, i) {
+        var vis = i < trafficLimit && MOD && MOD.trafficMode !== 'none' &&
+          MOD.trafficMode !== 'invisible';
+        t.refs.group.visible = !!vis; t.refs.blob.visible = !!vis;
+      });
+      coins.forEach(function (c) { c.mesh.visible = c.active; });
+      player.group.position.z = 0;
     }
-    WORLD_OBJECTS.forEach(function (o) { if (o) o.visible = !show; });
-    var trafficShow = !show && MOD && MOD.trafficMode !== 'none' && MOD.trafficMode !== 'invisible';
-    traffic.forEach(function (t) {
-      t.refs.group.visible = !!trafficShow;
-      t.refs.blob.visible = !!trafficShow;
-    });
-    coins.forEach(function (c) { c.mesh.visible = !show && c.active; });
-    if (player.blob) player.blob.visible = !show;
+    if (player.blob) player.blob.visible = true;
   }
   function openGarage(from) {
     garageOpen = true;
-    garageSet.visible = true;
-    garageSet.position.set(game.x, 0, 0);
+    portalT = 1; /* no emergence replay inside customize */
+    player.group.position.z = 0;
+    syncGarageBackdrop();
     openPanel('garageOverlay', from);
     renderGarage();
     markRenderDirty(); kickLoop();
@@ -15186,9 +15819,12 @@ function initGame() {
       body.appendChild(row);
     });
     var xp = seasonXP();
-    var level = Math.min(10, Math.floor(xp / 120) + 1);
+    var rInfo = rankForXP(xp);
     document.getElementById('seasonInfo').textContent =
-      'Season XP ' + fa(xp) + ' · Level ' + level + ' of 10 · earn XP from score, distance and missions';
+      'Session XP ' + fa(xp) + ' · Rank: ' + rInfo.rank.name +
+      (rInfo.next ? ' · next rank ' + rInfo.next.name + ' at ' + fa(rInfo.next.xp) + ' XP'
+                  : ' · highest rank reached') +
+      ' · earn XP from score, distance and missions';
     var track = document.getElementById('seasonTrack');
     track.innerHTML = '';
     SEASON_REWARDS.forEach(function (r, i) {
@@ -15196,7 +15832,10 @@ function initGame() {
       var unlocked = xp >= need;
       var step = document.createElement('div');
       step.className = 'season-step' + (unlocked ? ' done' : '');
-      step.innerHTML = 'LV ' + (i + 1) + '<br>' +
+      var stepRank = Math.min(RANKS.length - 1, Math.floor(i / 2));
+      step.innerHTML = '<span class="rank-emblem">' + devilEmblemSVG(stepRank) + '</span>' +
+        '<span class="season-rank-name">' + RANKS[stepRank].name + '</span><br>' +
+        fa(i * 120) + ' XP<br>' +
         (r[0] ? r[0] + ' coins' : '') + (r[0] && r[1] ? '<br>' : '') + (r[1] ? r[1] + ' gems' : '');
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -15222,7 +15861,8 @@ function initGame() {
     closePanel('missionsOverlay');
   });
   /* ---------- horn button, manual gear feel ---------- */
-  document.getElementById('hornBtn').addEventListener('click', playHorn);
+  var hornBtnEl = document.getElementById('hornBtn');
+  if (hornBtnEl) hornBtnEl.addEventListener('click', playHorn);
   window.addEventListener('keydown', function (e) {
     if (e.code === 'KeyH' && game.state === 'playing') playHorn();
   });
@@ -15356,6 +15996,7 @@ function initGame() {
       } else if (game.state === 'paused' && garageOpen) {
         game.time += dtReal;
         chaosCamera(dtReal);
+        menuPortalUpdate(dtReal);
       }
       renderDirty = false;
       renderer.info.reset();
